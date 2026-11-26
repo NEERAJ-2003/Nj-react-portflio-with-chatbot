@@ -64,9 +64,11 @@ export default function About() {
         <div className="grid md:grid-cols-5 gap-8 md:gap-12 items-stretch md:items-end">
           <div className="md:col-span-3">
             <Reveal>
-              <h2 className="text-3xl md:text-5xl font-bold font-headline mb-8 flex items-center gap-4">
-                <span className="w-12 h-1 bg-primary rounded-full" />
-                Architecting Logic
+              <h2 className="text-3xl md:text-5xl font-bold font-headline mb-8 flex items-center gap-4 text-on-surface">
+                <span className="w-12 h-1 bg-primary rounded-full shrink-0" />
+                <span>
+                  Architecting <span className="text-primary">Logic</span>
+                </span>
               </h2>
             </Reveal>
             <Reveal delay={120}>
