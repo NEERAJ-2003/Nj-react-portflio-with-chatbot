@@ -12,9 +12,9 @@ const BARS = [
 
 const CARDS = [
   { icon: "database", title: "Backend", desc: "Robust systems with Python", color: "text-primary", hover: "hover:bg-primary/5" },
-  { icon: "devices", title: "Frontend", desc: "Responsive pixel-perfect UIs", color: "text-tertiary", hover: "hover:bg-tertiary/5" },
-  { icon: "cloud_done", title: "SQL", desc: "Joins, Complex Queries, Pseudo Columns", color: "text-secondary", hover: "hover:bg-secondary/5" },
-  { icon: "psychology", title: "AI/ML", desc: "Data analysis, Genetic algorithm", color: "text-primary-dim", hover: "hover:bg-primary-dim/5" },
+  { icon: "devices", title: "Frontend", desc: "Responsive pixel-perfect UIs", color: "text-primary", hover: "hover:bg-primary/5" },
+  { icon: "cloud_done", title: "SQL", desc: "Joins, Complex Queries, Pseudo Columns", color: "text-primary", hover: "hover:bg-primary/5" },
+  { icon: "psychology", title: "AI/ML", desc: "Data analysis, Genetic algorithm", color: "text-primary", hover: "hover:bg-primary/5" },
 ];
 
 function SkillBar({ b, delay }) {
