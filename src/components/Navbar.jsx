@@ -177,8 +177,8 @@ export default function Navbar({ currentMode = "dark", onToggleMode, currentThem
               >
                 <span
                   className={`material-symbols-outlined text-base absolute transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${currentMode === "dark"
-                      ? "rotate-0 scale-100 opacity-100 text-amber-300"
-                      : "rotate-90 scale-0 opacity-0 text-amber-300"
+                      ? "rotate-0 scale-100 opacity-100 text-primary"
+                      : "rotate-90 scale-0 opacity-0 text-primary"
                     }`}
                 >
                   light_mode
@@ -294,8 +294,8 @@ export default function Navbar({ currentMode = "dark", onToggleMode, currentThem
               >
                 <span
                   className={`material-symbols-outlined text-lg absolute transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${currentMode === "dark"
-                      ? "rotate-0 scale-100 opacity-100 text-amber-300"
-                      : "rotate-90 scale-0 opacity-0 text-amber-300"
+                      ? "rotate-0 scale-100 opacity-100 text-primary"
+                      : "rotate-90 scale-0 opacity-0 text-primary"
                     }`}
                 >
                   light_mode
@@ -388,7 +388,7 @@ export default function Navbar({ currentMode = "dark", onToggleMode, currentThem
                         : "text-on-surface-variant hover:text-on-surface"
                       }`}
                   >
-                    <span className="material-symbols-outlined text-sm text-amber-300">dark_mode</span>
+                    <span className="material-symbols-outlined text-sm text-primary">dark_mode</span>
                     <span>Dark</span>
                   </button>
                   <button
