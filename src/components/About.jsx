@@ -3,9 +3,9 @@ import Reveal from "./Reveal";
 
 const STATS = [
   { icon: "code", value: 150, suffix: "+", label: "LeetCode", color: "text-primary" },
-  { icon: "auto_awesome", value: 9, suffix: "+", label: "Projects", color: "text-tertiary" },
-  { icon: "school", value: 9.15, suffix: "", label: "CGPA", color: "text-secondary", decimals: 2 },
-  { icon: "schedule", value: 24, suffix: "/7", label: "Round the Clock", color: "text-primary-dim" },
+  { icon: "auto_awesome", value: 9, suffix: "+", label: "Projects", color: "text-primary" },
+  { icon: "school", value: 9.15, suffix: "", label: "CGPA", color: "text-primary", decimals: 2 },
+  { icon: "schedule", value: 24, suffix: "/7", label: "Round the Clock", color: "text-primary" },
 ];
 
 function StatCard({ s, delay }) {
