@@ -2990,4 +2990,57 @@ body:has(.portfolio-modal-overlay) #chat-window {
   visibility: hidden !important;
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   CHATBOT CODE REVEAL CARDS (Video Streaming Style)
+   ══════════════════════════════════════════════════════════════════ */
+.code-card {
+  background: #18181b;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #e4e4e7;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.30), 0 0 0 1px rgba(255,255,255,0.04);
+  animation: code-card-in 0.25s ease both;
+}
+@keyframes code-card-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.code-card-header {
+  background: rgba(24, 24, 27, 0.98);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.code-card-header button:hover {
+  opacity: 1 !important;
+  color: var(--color-primary) !important;
+}
+.code-card-line-nums {
+  color: #52525b;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0,0,0,0.15);
+  user-select: none;
+}
+.code-card pre {
+  color: #e4e4e7;
+  background: transparent;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+}
+
+[data-mode="light"] .code-card {
+  background: #f8fafc;
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  color: #1e293b;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+[data-mode="light"] .code-card-header {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+[data-mode="light"] .code-card-line-nums {
+  color: #94a3b8;
+  border-right: 1px solid rgba(0, 0, 0, 0.07);
+  background: rgba(0,0,0,0.02);
+}
+[data-mode="light"] .code-card pre {
+  color: #1e293b;
+}
+
 

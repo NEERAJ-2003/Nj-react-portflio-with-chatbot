@@ -3,6 +3,89 @@ import { findAnswer, isSmalltalk, pickThinkingPhrase, getGreeting } from "../cha
 import VoiceVisualizer from "./VoiceVisualizer";
 import { triggerVaporize } from "../utils/vaporizeAnimation";
 
+// ── Code-card renderer ────────────────────────────────────────────────────────
+const CODE_BLOCK_RE = /```(\w*)\n([\s\S]*?)```/g;
+
+function CodeCard({ lang, code }) {
+  const [copied, setCopied] = useState(false);
+  const lines = code.split("\n");
+
+  function handleCopy() {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    });
+  }
+
+  return (
+    <div className="code-card rounded-xl overflow-hidden mt-2 mb-1 w-full font-mono text-xs leading-relaxed">
+      {/* Header */}
+      <div
+        className="code-card-header flex items-center justify-between px-3 py-1.5"
+        style={{ borderTop: "3px solid var(--color-primary)" }}
+      >
+        <span
+          className="text-[11px] font-semibold uppercase tracking-widest"
+          style={{ color: "var(--color-primary)" }}
+        >
+          {lang || "code"}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="text-[10px] px-2 py-0.5 rounded transition-all"
+          style={{
+            color: copied ? "var(--color-primary)" : "inherit",
+            opacity: 0.7,
+          }}
+        >
+          {copied ? "✓ copied" : "copy"}
+        </button>
+      </div>
+      {/* Body */}
+      <div className="flex overflow-x-auto">
+        <div className="code-card-line-nums select-none px-2 py-3 text-right text-[11px] leading-relaxed min-w-[2.4rem]">
+          {lines.map((_, i) => (
+            <div key={i} className="leading-[1.6]">{i + 1}</div>
+          ))}
+        </div>
+        <pre className="flex-1 px-3 py-3 whitespace-pre overflow-x-auto text-[12px] leading-[1.6] m-0">
+          {code}
+        </pre>
+      </div>
+    </div>
+  );
+}
+
+function renderMessageContent(text) {
+  // Only parse if the text has at least one complete code block
+  if (!CODE_BLOCK_RE.test(text)) return <span>{text}</span>;
+
+  const parts = [];
+  let lastIndex = 0;
+  CODE_BLOCK_RE.lastIndex = 0; // reset regex state after test
+
+  let match;
+  const re = new RegExp(CODE_BLOCK_RE.source, CODE_BLOCK_RE.flags);
+  while ((match = re.exec(text)) !== null) {
+    // Text before the code block
+    if (match.index > lastIndex) {
+      const before = text.slice(lastIndex, match.index).trim();
+      if (before) parts.push(<span key={`t-${match.index}`}>{before}</span>);
+    }
+    parts.push(
+      <CodeCard key={`c-${match.index}`} lang={match[1]} code={match[2].trimEnd()} />
+    );
+    lastIndex = match.index + match[0].length;
+  }
+  // Trailing text after last code block
+  if (lastIndex < text.length) {
+    const after = text.slice(lastIndex).trim();
+    if (after) parts.push(<span key={`t-end`}>{after}</span>);
+  }
+  return <>{parts}</>;
+}
+
 
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
@@ -761,7 +844,8 @@ export default function Chatbot() {
                         <span />
                       </span>
                     )}
-                    {m.text}
+                    {m.sender !== "typing" && renderMessageContent(m.text)}
+                    {m.sender === "typing" && m.text}
                   </div>
 
                   {/* Action Button inside Chat */}
