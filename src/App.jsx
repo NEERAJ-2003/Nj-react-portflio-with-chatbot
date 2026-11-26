@@ -47,7 +47,7 @@ export default function App() {
       currentTheme: theme,
       originEvent,
       onSwap: update,
-      duration: 1600,
+      duration: 2400,
     });
   }
 

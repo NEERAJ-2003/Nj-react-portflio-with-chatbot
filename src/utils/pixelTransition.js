@@ -19,8 +19,8 @@
  *      - Alpha = min(1, 0.55 + 0.45 * f)
  *      - Precomputed 96-entry lookup table cycling through 5 shades of the
  *        active accent theme (Cobalt, Emerald, Violet, Amber)
- *      - Timing: 2000ms with easing p = 1 - (1 - t)^2.2
- *      - Frame 0 drawn synchronously on click for instant zero-lag feedback
+ *      - Easing p = t * t * (3 - 2 * t)
+ *      - Synchronized start upon transition.ready for silky-smooth zero-stutter flow
  * ─────────────────────────────────────────────────────────────────────────
  */
 
@@ -128,7 +128,7 @@ function getOrigin(originEvent, isMobile) {
       return { x: originEvent.clientX, y: originEvent.clientY };
     }
   }
-  const w = document.documentElement.clientWidth || window.innerWidth;
+  const w = (typeof document !== "undefined" && (document.documentElement.clientWidth || window.innerWidth)) || 1000;
   return {
     x: w - (isMobile ? 52 : 175),
     y: isMobile ? 38 : 44,
@@ -153,7 +153,7 @@ export function triggerPixelTransition({
   currentTheme = "cobalt",
   originEvent = null,
   onSwap,
-  duration: _duration = 2000,
+  duration = 2400,
 }) {
   // Ignore double clicks while an animation is in flight
   if (isTransitioning) return;
@@ -170,7 +170,7 @@ export function triggerPixelTransition({
 
   isTransitioning = true;
 
-  const DURATION = 2000;
+  const DURATION = duration || 2400;
 
   const W = document.documentElement.clientWidth || window.innerWidth;
   const H = window.innerHeight;
@@ -198,7 +198,7 @@ export function triggerPixelTransition({
     "cobalt";
   const lut = LUT_TABLES[activeKey] || LUT_TABLES.cobalt;
 
-  // ── Fixed Canvas Overlay Setup ───────────────────────────────────────────
+  // ── Prepare Fixed Canvas Overlay ──────────────────────────────────────────
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = [
@@ -215,7 +215,6 @@ export function triggerPixelTransition({
     "background:transparent",
   ].join(";");
 
-  // Promote to top layer where supported for seamless view transition stacking
   try {
     canvas.setAttribute("popover", "manual");
   } catch {}
@@ -231,13 +230,6 @@ export function triggerPixelTransition({
     return;
   }
   ctx.scale(dpr, dpr);
-
-  document.documentElement.appendChild(canvas);
-  try {
-    if (typeof canvas.showPopover === "function") {
-      canvas.showPopover();
-    }
-  } catch {}
 
   // ── Render function for a given progress p [0, 1] ─────────────────────────
   function render(p) {
@@ -273,7 +265,7 @@ export function triggerPixelTransition({
         const sqSize = cell * Math.min(1, f * 1.15);
         if (sqSize < 1.2) continue;
 
-        // Angle around origin with subtle radial distance shift
+        // Angle around origin with subtle radial distance shift (creates iconic swirling halftone)
         const angle = Math.atan2(dy, dx);
         const normAngle = (angle + Math.PI) / (2 * Math.PI);
         const distShift = (dist - r) / (band * 3);
@@ -290,9 +282,6 @@ export function triggerPixelTransition({
       }
     }
   }
-
-  // Draw Frame 0 synchronously on click so there is no initial lag
-  render(0);
 
   let cleanedUp = false;
   let rafId = null;
@@ -318,6 +307,8 @@ export function triggerPixelTransition({
   }
 
   // ── 1. Start View Transition ─────────────────────────────────────────────
+  // Notice: Canvas is not attached before startViewTransition, so the old
+  // DOM snapshot is clean and captures instantly with zero freezing.
   let transition;
   try {
     transition = document.startViewTransition(() => {
@@ -329,14 +320,20 @@ export function triggerPixelTransition({
     return;
   }
 
-  const startTime = performance.now();
-
-  // ── 2. Animate ::view-transition-new(root) via Web Animations API ─────────
+  // ── 2. On transition.ready: Mount Canvas & Start WAAPI and Canvas at t=0 ──
   transition.ready
     .then(() => {
       if (cleanedUp) return;
 
-      const steps = 80;
+      document.documentElement.appendChild(canvas);
+      try {
+        if (typeof canvas.showPopover === "function") {
+          canvas.showPopover();
+        }
+      } catch {}
+
+      // Build 100 keyframes for butter-smooth clipPath circle expansion
+      const steps = 100;
       const keyframes = [];
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
@@ -354,9 +351,28 @@ export function triggerPixelTransition({
         fill: "forwards",
       });
 
-      // Synchronize WAAPI with elapsed time so both layers are in lockstep
-      const elapsedSoFar = performance.now() - startTime;
-      currentAnim.currentTime = Math.min(DURATION, elapsedSoFar);
+      // Synchronously capture startTime at the exact moment animation begins
+      const startTime = performance.now();
+
+      function frame(now) {
+        if (cleanedUp) return;
+
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / DURATION);
+        const p = easeProgress(t);
+
+        render(p);
+
+        if (t < 1) {
+          rafId = requestAnimationFrame(frame);
+        } else {
+          cleanup();
+        }
+      }
+
+      // Render Frame 0 and start rAF loop synchronously together
+      render(0);
+      rafId = requestAnimationFrame(frame);
     })
     .catch(() => {
       cleanup();
@@ -365,23 +381,4 @@ export function triggerPixelTransition({
   transition.finished.finally(() => {
     cleanup();
   });
-
-  // ── 3. Synchronized Canvas rAF Loop ──────────────────────────────────────
-  function frame(now) {
-    if (cleanedUp) return;
-
-    const elapsed = now - startTime;
-    const t = Math.min(1, elapsed / DURATION);
-    const p = easeProgress(t);
-
-    render(p);
-
-    if (t < 1) {
-      rafId = requestAnimationFrame(frame);
-    } else {
-      cleanup();
-    }
-  }
-
-  rafId = requestAnimationFrame(frame);
 }
