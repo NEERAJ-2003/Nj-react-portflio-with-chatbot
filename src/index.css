@@ -1921,7 +1921,10 @@ body {
   font-size: 13px;
   color: #e2e5ef;
   font-family: "Space Grotesk", sans-serif;
-  transition: border-color 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+.now-cell:hover {
+  border-color: var(--color-primary, #699cff);
 }
 .now-k {
   display: block;
@@ -1929,8 +1932,25 @@ body {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--color-primary, #699cff);
+  font-weight: 700;
   margin-bottom: 4px;
   transition: color 0.3s ease;
+}
+
+[data-mode="light"] .now-cell {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: #0f172a;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+[data-mode="light"] .now-cell:hover {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: var(--theme-accent-border, color-mix(in srgb, var(--color-primary) 30%, rgba(0, 0, 0, 0.1)));
+}
+[data-mode="light"] .now-k {
+  color: var(--color-primary);
+  font-weight: 700;
 }
 
 .marquee-wrap {
