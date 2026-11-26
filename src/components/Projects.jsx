@@ -389,10 +389,10 @@ function FanCard({
             {project.metrics.map((m, mIdx) => (
               <div
                 key={mIdx}
-                className="px-2.5 py-1 rounded-lg bg-surface-container-high/90 border border-white/10 flex items-center gap-1.5"
+                className="project-stat-chip"
               >
                 <span className="text-primary font-mono font-bold text-xs">{m.value}</span>
-                <span className="text-white/60 text-[10px] font-label">{m.label}</span>
+                <span className="project-stat-label">{m.label}</span>
               </div>
             ))}
           </div>
@@ -617,9 +617,9 @@ function TouchFanCard({ project, index, activeIndex, onTap, onSelectProject, onO
         {project.metrics && (
           <div className="flex flex-wrap gap-1.5 mb-2.5">
             {project.metrics.map((m, mIdx) => (
-              <div key={mIdx} className="px-2 py-0.5 rounded-md bg-black/60 border border-white/10 text-[10px] font-mono flex items-center gap-1">
+              <div key={mIdx} className="project-stat-chip text-[10px] font-mono">
                 <span className="text-primary font-bold">{m.value}</span>
-                <span className="text-white/50">{m.label}</span>
+                <span className="project-stat-label">{m.label}</span>
               </div>
             ))}
           </div>
