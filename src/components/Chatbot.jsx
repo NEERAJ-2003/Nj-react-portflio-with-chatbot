@@ -508,7 +508,7 @@ export default function Chatbot() {
     }
   }
 
-  function typeOutMessage(id, text, speed = 42, action = null, onCompleteExtra = null) {
+  function typeOutMessage(id, text, speed = 95, action = null, onCompleteExtra = null) {
     if (activeTypingTimerRef.current) {
       clearInterval(activeTypingTimerRef.current);
       activeTypingTimerRef.current = null;
@@ -677,7 +677,7 @@ export default function Chatbot() {
         typeOutMessage(
           id,
           "Would you like me to clear this chat and start a new session?",
-          30,
+          75,
           null,
           { confirmClear: true }
         );
@@ -685,7 +685,7 @@ export default function Chatbot() {
       }
       const answer = findAnswer(text);
       updateMessage(id, "", "bot");
-      typeOutMessage(id, answer, 36, action);
+      typeOutMessage(id, answer, 95, action);
     }, thinkDelay);
   }
 
