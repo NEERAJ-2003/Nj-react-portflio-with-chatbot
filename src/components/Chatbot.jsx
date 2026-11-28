@@ -151,6 +151,7 @@ export default function Chatbot() {
   const [showTeaser, setShowTeaser] = useState(false);
   const [isIntroActive, setIsIntroActive] = useState(false);
   const [isIntroFading, setIsIntroFading] = useState(false);
+  const vaporizeCancelRef = useRef(null);
   const introTimerRef = useRef(null);
 
   useEffect(() => {
@@ -598,7 +599,12 @@ export default function Chatbot() {
     };
     const accent = ACCENT_COLORS[activeThemeKey] || "#699cff";
 
-    triggerVaporize({
+    if (vaporizeCancelRef.current) {
+      vaporizeCancelRef.current();
+      vaporizeCancelRef.current = null;
+    }
+
+    vaporizeCancelRef.current = triggerVaporize({
       container,
       accentColor: accent,
       greetingText: getGreeting(),
@@ -607,6 +613,7 @@ export default function Chatbot() {
         setMessages([]);
       },
       onComplete: () => {
+        vaporizeCancelRef.current = null;
         setMessages([]);
         setIsVaporizing(false);
       },
@@ -630,6 +637,12 @@ export default function Chatbot() {
   function closeChat() {
     setOpen(false);
     cancelActiveGeneration();
+    if (vaporizeCancelRef.current) {
+      vaporizeCancelRef.current();
+      vaporizeCancelRef.current = null;
+      setMessages([]);
+      setIsVaporizing(false);
+    }
     if (isRecordingRef.current) {
       cancelVoiceRecording(false);
     }
