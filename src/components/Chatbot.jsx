@@ -960,7 +960,13 @@ export default function Chatbot() {
                 if (e.key === "Enter") handleSend();
               }}
             />
-            <button id="chat-send-btn" aria-label="Send message" onClick={() => handleSend()}>
+            <button
+              type="button"
+              id="chat-send-btn"
+              aria-label="Send message"
+              disabled={!input.trim()}
+              onClick={() => handleSend()}
+            >
               <span className="material-symbols-outlined">send</span>
             </button>
           </div>
