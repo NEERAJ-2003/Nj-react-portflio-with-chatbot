@@ -400,7 +400,7 @@ const SMALLTALK = [
   },
   {
     keywords: ["your current build version", "your version", "version", "what is your version", "whats your version", "what version", "which version", "current version", "freya version", "app version", "build version", "model version", "v1.1.0", "v1.0"],
-    answer: "v1.1.0"
+    answer: "v2.0.0"
   },
   {
     keywords: ["who made you", "who created you", "who is your creator", "worked on you"],
