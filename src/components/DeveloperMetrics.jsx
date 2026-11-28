@@ -116,13 +116,13 @@ export default function DeveloperMetrics() {
                     <span className="text-[9px] min-[360px]:text-[10px] md:text-[11px] font-label uppercase tracking-tight sm:tracking-wider text-outline block leading-tight truncate">Public Repos</span>
                   </div>
                   <div className="bg-surface-container p-2 sm:p-3 md:p-3.5 rounded-xl sm:rounded-2xl border border-outline-variant/30 text-center min-w-0">
-                    <span className="text-xl sm:text-2xl font-bold font-headline text-tertiary block">
+                    <span className="text-xl sm:text-2xl font-bold font-headline text-primary block">
                       {githubData.followers}
                     </span>
                     <span className="text-[9px] min-[360px]:text-[10px] md:text-[11px] font-label uppercase tracking-tight sm:tracking-wider text-outline block leading-tight truncate">Followers</span>
                   </div>
                   <div className="bg-surface-container p-2 sm:p-3 md:p-3.5 rounded-xl sm:rounded-2xl border border-outline-variant/30 text-center min-w-0">
-                    <span className="text-xl sm:text-2xl font-bold font-headline text-secondary block">
+                    <span className="text-xl sm:text-2xl font-bold font-headline text-primary block">
                       {githubData.following}
                     </span>
                     <span className="text-[9px] min-[360px]:text-[10px] md:text-[11px] font-label uppercase tracking-tight sm:tracking-wider text-outline block leading-tight truncate">Following</span>
@@ -174,7 +174,7 @@ export default function DeveloperMetrics() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center text-primary shrink-0">
                       <span className="material-symbols-outlined text-2xl">code_blocks</span>
                     </div>
                     <div className="min-w-0">
@@ -184,7 +184,7 @@ export default function DeveloperMetrics() {
                       </p>
                     </div>
                   </div>
-                  <span className="px-3 py-1 rounded-full text-xs font-label bg-amber-500/15 text-amber-300 font-bold shrink-0">
+                  <span className="px-3 py-1 rounded-full text-xs font-label bg-primary/10 text-primary border border-primary/25 font-bold shrink-0">
                     {LEETCODE_METRICS.total} Solved
                   </span>
                 </div>
@@ -216,7 +216,7 @@ export default function DeveloperMetrics() {
                       key={t.label}
                       className="p-2 sm:p-2.5 rounded-xl bg-surface-container border border-outline-variant/30 flex items-center gap-2 min-w-0"
                     >
-                      <span className="material-symbols-outlined text-tertiary text-lg shrink-0">{t.icon}</span>
+                      <span className="material-symbols-outlined text-primary text-lg shrink-0">{t.icon}</span>
                       <div className="min-w-0 flex-1">
                         <span className="text-xs text-on-surface font-medium block leading-tight truncate" title={t.label}>
                           {t.label}
@@ -232,7 +232,7 @@ export default function DeveloperMetrics() {
 
               <div className="mt-6 pt-4 border-t border-tertiary/10 flex flex-col min-[480px]:flex-row items-start min-[480px]:items-center justify-between gap-1.5 min-[480px]:gap-0 text-xs font-label">
                 <span className="text-on-surface-variant">Focus: Clean Time & Space Complexity</span>
-                <span className="text-tertiary font-medium">O(log N) & O(1) Targets</span>
+                <span className="text-primary font-medium">O(log N) & O(1) Targets</span>
               </div>
             </div>
           </Reveal>
