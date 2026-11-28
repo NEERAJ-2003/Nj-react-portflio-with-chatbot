@@ -120,7 +120,7 @@ const SKILL_INTENT_WORDS = ["know", "skill", "skills", "experience", "worked wit
   "familiar", "expert", "proficient", "good at", "does he", "do you", "can he",
   "can you", "have you", "has he"];
 
-const SKILLS_LIST_KEYWORDS = ["skill", "skills", "skillset", "skill set", "tech stack",
+const SKILLS_LIST_KEYWORDS = ["skill", "skills", "skillls", "skillset", "skill set", "tech stack",
   "technology", "technologies", "language", "languages", "framework", "frameworks",
   "proficient", "proficiency", "good at", "expertise", "strength", "strengths",
   "strong at", "what can he do", "what can you do", "abilities", "capable of",
