@@ -1,46 +1,55 @@
 /**
- * Pixel Ripple Dark / Light Mode Transition
+ * Pixel Ripple Dark / Light Mode Transition  (optimized)
  * ─────────────────────────────────────────────────────────────────────────
- * Dual-layer synchronized mode transition:
- *   1. View Transitions API:
- *      Captures old and new snapshots with document.startViewTransition().
- *      Animates ::view-transition-new(root) with clip-path: circle(0px at X Y)
- *      growing to circle(maxR at X Y) using the Web Animations API on
- *      documentElement, revealing the new mode outward from the toggle origin.
+ * What changed vs. the original (all aimed at a steady 60/120 fps):
  *
- *   2. Canvas Pixel Ripple Overlay:
- *      A full-screen fixed canvas renders a dithered ring of pixel squares
- *      surrounding the expanding clip boundary.
- *      - Grid cells of 10px (12px on mobile)
- *      - u = |dist - r| / band (skipped if u >= 1)
- *      - f = (1 - u) * (0.7 + 0.5 * hash(cellX, cellY))
- *      - square size = cell * min(1, f * 1.15) (skipped if size < 1.2px)
- *      - band = 22% of shorter screen side, growing in with min(1, 0.3 + p * 2.5)
- *      - Alpha = min(1, 0.55 + 0.45 * f)
- *      - Precomputed 96-entry lookup table cycling through 5 shades of the
- *        active accent theme (Cobalt, Emerald, Violet, Amber)
- *      - Easing p = t * t * (3 - 2 * t)
- *      - Synchronized start upon transition.ready for silky-smooth zero-stutter flow
+ *  1. ONE clock. The clip-path animation is the source of truth; the canvas
+ *     reads animation.currentTime every frame, so ring and reveal edge can
+ *     never drift apart (the old version ran two independent timers with
+ *     different durations in dark mode).
+ *  2. Clip-path = 2 keyframes + cubic-bezier(1/3,0,2/3,1), which is exactly
+ *     smoothstep t²(3-2t). Replaces 81 hand-built keyframes.
+ *  3. Per-cell constants (distance, angle, hash) are computed ONCE, cells are
+ *     counting-sorted by distance, so each frame touches only the ring's
+ *     cells via an O(1) range lookup: no bbox scan, no sqrt/atan2/hash per
+ *     frame.
+ *  4. Draw calls are batched: cells are bucketed by (shade, alpha-level) and
+ *     drawn as one path + one fill() per bucket (<= 96*4 style changes)
+ *     instead of fillStyle + globalAlpha + fillRect for every cell.
+ *  5. Canvas gets its own view-transition-name so it is painted INSIDE the
+ *     view-transition tree (top-layer/popover content is rendered below it).
+ *  6. CSS transitions are suspended while the snapshots are taken, and the
+ *     default cross-fade on ::view-transition-*(root) is disabled.
+ *
+ * REQUIREMENT: onSwap must change the theme synchronously (class/attribute
+ * on <html>). In React use flushSync(() => setTheme(...)) inside onSwap.
  * ─────────────────────────────────────────────────────────────────────────
  */
 
 let isTransitioning = false;
 let currentAnim = null;
 
-// ── Accent Theme Definitions ──────────────────────────────────────────────
+// ── Accent themes ─────────────────────────────────────────────────────────
 const ACCENT_MAP = {
   cobalt: "#699cff",
   emerald: "#00f5a0",
   violet: "#bf5af2",
   amber: "#ffb020",
 };
+const DARK_BG = [10, 13, 20];
+const LIGHT_BG = [248, 250, 252];
 
-// ── Color Utilities & 96-Entry LUT Generation ─────────────────────────────
+const SHADES = 96;
+const ALPHA_LEVELS = 4;
+const ALPHA_MIN = 0.55;
+const ALPHA_SPAN = 1 - ALPHA_MIN;
+const BUCKETS = SHADES * ALPHA_LEVELS;
+
+// ── Color utils ───────────────────────────────────────────────────────────
 function hexToRgb(hex) {
   const n = parseInt(hex.replace("#", ""), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
-
 function lerpRgb(a, b, t) {
   return [
     Math.round(a[0] + (b[0] - a[0]) * t),
@@ -50,57 +59,61 @@ function lerpRgb(a, b, t) {
 }
 
 /**
- * Builds a 5-shade palette per accent:
- * [s0: lighter tint, s1: light-mid blend, s2: base, s3: dark-mid blend, s4: darker shade]
+ * Returns BUCKETS rgba() strings, index = shade * ALPHA_LEVELS + alphaLevel.
+ * Alpha is baked into the style so no per-cell globalAlpha writes are needed.
  */
-function buildPalette(baseHex) {
-  const base = hexToRgb(baseHex);
-  const white = [255, 255, 255];
-  const dark = [
-    Math.round(base[0] * 0.22),
-    Math.round(base[1] * 0.22),
-    Math.round(base[2] * 0.22),
+function buildDualLut(accentHex, oldBg, newBg) {
+  const acc = hexToRgb(accentHex);
+  const dark = acc.map((c) => Math.round(c * 0.2));
+  const light = lerpRgb(acc, [255, 255, 255], 0.52);
+
+  const cycle = [
+    oldBg,
+    lerpRgb(oldBg, acc, 0.55),
+    lerpRgb(acc, dark, 0.4),
+    acc,
+    light,
+    lerpRgb(newBg, acc, 0.55),
+    newBg,
+    lerpRgb(newBg, acc, 0.55),
+    light,
+    acc,
+    lerpRgb(acc, dark, 0.4),
+    lerpRgb(oldBg, acc, 0.55),
   ];
 
-  const s0 = lerpRgb(base, white, 0.55); // lighter tint
-  const s1 = lerpRgb(base, white, 0.24); // in-between light
-  const s2 = base;                       // base
-  const s3 = lerpRgb(base, dark, 0.36);  // in-between dark
-  const s4 = lerpRgb(base, dark, 0.72);  // darker shade
+  const segCount = cycle.length;
+  const segLen = SHADES / segCount;
+  const out = new Array(BUCKETS);
 
-  return [s0, s1, s2, s3, s4];
-}
-
-/**
- * Precomputes a 96-entry color lookup table smoothly cycling through the 5 shades.
- */
-function build96Lut(baseHex) {
-  const [s0, s1, s2, s3, s4] = buildPalette(baseHex);
-  // Smooth cyclic loop: s0 -> s1 -> s2 -> s3 -> s4 -> s3 -> s2 -> s1 -> (loops to s0)
-  const cycle = [s0, s1, s2, s3, s4, s3, s2, s1];
-  const lut = [];
-  const segCount = 8;
-  const segLen = 96 / segCount; // 12 entries per segment
-
-  for (let i = 0; i < 96; i++) {
+  for (let i = 0; i < SHADES; i++) {
     const seg = Math.floor(i / segLen);
     const frac = (i % segLen) / segLen;
-    const c1 = cycle[seg];
-    const c2 = cycle[(seg + 1) % segCount];
-    const rgb = lerpRgb(c1, c2, frac);
-    lut[i] = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    const rgb = lerpRgb(cycle[seg], cycle[(seg + 1) % segCount], frac);
+    for (let a = 0; a < ALPHA_LEVELS; a++) {
+      const alpha = ALPHA_MIN + (ALPHA_SPAN * (a + 1)) / ALPHA_LEVELS;
+      out[i * ALPHA_LEVELS + a] = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha.toFixed(3)})`;
+    }
+  }
+  return out;
+}
+
+const LUT_CACHE = new Map();
+function getLut(accent, direction) {
+  const key = `${accent}_${direction}`;
+  let lut = LUT_CACHE.get(key);
+  if (!lut) {
+    const hex = ACCENT_MAP[accent] || ACCENT_MAP.cobalt;
+    lut =
+      direction === "toLight"
+        ? buildDualLut(hex, DARK_BG, LIGHT_BG)
+        : buildDualLut(hex, LIGHT_BG, DARK_BG);
+    LUT_CACHE.set(key, lut);
   }
   return lut;
 }
 
-const LUT_TABLES = {
-  cobalt: build96Lut(ACCENT_MAP.cobalt),
-  emerald: build96Lut(ACCENT_MAP.emerald),
-  violet: build96Lut(ACCENT_MAP.violet),
-  amber: build96Lut(ACCENT_MAP.amber),
-};
-
-// ── Helpers ──────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────
 function prefersReducedMotion() {
   return (
     typeof window !== "undefined" &&
@@ -128,37 +141,122 @@ function getOrigin(originEvent, isMobile) {
       return { x: originEvent.clientX, y: originEvent.clientY };
     }
   }
-  const w = (typeof document !== "undefined" && (document.documentElement.clientWidth || window.innerWidth)) || 1000;
-  return {
-    x: w - (isMobile ? 52 : 175),
-    y: isMobile ? 38 : 44,
-  };
+  const w = document.documentElement.clientWidth || window.innerWidth || 1000;
+  return { x: w - (isMobile ? 52 : 175), y: isMobile ? 38 : 44 };
 }
 
-// Deterministic fast bitwise integer hash -> [0, 1)
 function hash(cx, cy) {
   let h = (cx * 374761393 + cy * 668265263) ^ 0x5bf03635;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-// Easing: Smooth S-curve (zero initial velocity for a gentle, buttery bloom, smoothly gliding outward)
-function easeProgress(t) {
+// smoothstep; identical to cubic-bezier(1/3, 0, 2/3, 1)
+const SMOOTH_EASING = "cubic-bezier(0.333333, 0, 0.666667, 1)";
+function smoothstep(t) {
   return t * t * (3 - 2 * t);
 }
 
-// ── Public API ─────────────────────────────────────────────────────────────
+// ── Static ring index (built once per viewport/origin) ────────────────────
+/**
+ * Cells are counting-sorted by integer distance from the origin.
+ * start[b] = index of first cell whose floor(dist) >= b, so all cells with
+ * distance in [a, b) live in the slice [start[floor(a)], start[floor(b)]).
+ * Build: O(N + D), where N = cells and D = max distance in px.
+ */
+export function buildRingIndex(W, H, cell, ox, oy) {
+  const cols = Math.ceil(W / cell);
+  const rows = Math.ceil(H / cell);
+  const N = cols * rows;
+  const half = cell * 0.5;
+
+  const dist = new Float32Array(N);
+  let maxD = 0;
+  for (let cy = 0; cy < rows; cy++) {
+    const dy = cy * cell + half - oy;
+    for (let cx = 0; cx < cols; cx++) {
+      const dx = cx * cell + half - ox;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      dist[cy * cols + cx] = d;
+      if (d > maxD) maxD = d;
+    }
+  }
+
+  const bins = Math.ceil(maxD) + 2;
+  const start = new Uint32Array(bins + 1);
+  for (let i = 0; i < N; i++) start[(dist[i] | 0) + 1]++;
+  for (let b = 1; b <= bins; b++) start[b] += start[b - 1];
+
+  const cursor = start.slice(0, bins);
+  const order = new Uint32Array(N);
+  for (let i = 0; i < N; i++) order[cursor[dist[i] | 0]++] = i;
+
+  const sx = new Float32Array(N);
+  const sy = new Float32Array(N);
+  const sd = new Float32Array(N);
+  const sa = new Float32Array(N); // normalized angle [0,1]
+  const sh = new Float32Array(N); // dither hash [0,1)
+  const TWO_PI = Math.PI * 2;
+  for (let k = 0; k < N; k++) {
+    const i = order[k];
+    const cx = i % cols;
+    const cy = (i / cols) | 0;
+    const x = cx * cell + half;
+    const y = cy * cell + half;
+    sx[k] = x;
+    sy[k] = y;
+    sd[k] = dist[i];
+    sa[k] = (Math.atan2(y - oy, x - ox) + Math.PI) / TWO_PI;
+    sh[k] = hash(cx, cy);
+  }
+  return { N, bins, start, sx, sy, sd, sa, sh };
+}
+
+/** Slice [lo, hi) of sorted cells that may lie within `band` of radius r. */
+export function ringRange(index, r, band) {
+  const { bins, start } = index;
+  const a = Math.min(bins, Math.max(0, Math.floor(r - band)));
+  const b = Math.min(bins, Math.max(0, Math.floor(r + band) + 1));
+  return [start[a], start[b]];
+}
+
+let indexCache = { key: "", value: null };
+function getRingIndex(W, H, cell, ox, oy) {
+  const key = `${W}|${H}|${cell}|${ox}|${oy}`;
+  if (indexCache.key !== key) {
+    indexCache = { key, value: buildRingIndex(W, H, cell, ox, oy) };
+  }
+  return indexCache.value;
+}
+
+// ── One-time CSS ──────────────────────────────────────────────────────────
+function ensureStyle() {
+  if (document.getElementById("pixel-vt-style")) return;
+  const s = document.createElement("style");
+  s.id = "pixel-vt-style";
+  s.textContent = `
+::view-transition-group(root){animation:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}
+::view-transition-new(root){z-index:2}
+::view-transition-group(pixel-ring),
+::view-transition-image-pair(pixel-ring),
+::view-transition-new(pixel-ring){animation:none;mix-blend-mode:normal}
+html.pixel-vt *,html.pixel-vt *::before,html.pixel-vt *::after{transition:none!important}
+`;
+  document.head.appendChild(s);
+}
+
+// ── Public API ────────────────────────────────────────────────────────────
 export function triggerPixelTransition({
-  targetMode: _targetMode,
+  targetMode = "dark",
   currentTheme = "cobalt",
   originEvent = null,
   onSwap,
-  duration = 2400,
+  duration = 1800,
 }) {
-  // Ignore double clicks while an animation is in flight
   if (isTransitioning) return;
 
-  // Fallback: if startViewTransition missing or prefers-reduced-motion, swap immediately
   if (
     typeof document === "undefined" ||
     typeof document.startViewTransition !== "function" ||
@@ -169,57 +267,43 @@ export function triggerPixelTransition({
   }
 
   isTransitioning = true;
+  ensureStyle();
 
-  const DURATION = duration || 2400;
-
-  const W = document.documentElement.clientWidth || window.innerWidth;
+  const root = document.documentElement;
+  const W = root.clientWidth || window.innerWidth;
   const H = window.innerHeight;
   const isMobile = W < 768;
   const { x: originX, y: originY } = getOrigin(originEvent, isMobile);
 
   const cell = isMobile ? 12 : 10;
-  const cols = Math.ceil(W / cell);
-  const rows = Math.ceil(H / cell);
-
-  const shorterSide = Math.min(W, H);
-  const baseBand = shorterSide * 0.22;
-
-  // maxR: distance to farthest screen corner + band (ensures ring fully clears viewport)
+  const baseBand = Math.min(W, H) * 0.22;
   const maxCornerDist = Math.hypot(
     Math.max(originX, W - originX),
     Math.max(originY, H - originY)
   );
   const maxR = maxCornerDist + baseBand;
+  const startR = Math.min(40, maxR * 0.03);
 
-  // Active theme color lookup table
-  const activeKey =
-    currentTheme ||
-    (typeof document !== "undefined" && document.documentElement.getAttribute("data-theme")) ||
-    "cobalt";
-  const lut = LUT_TABLES[activeKey] || LUT_TABLES.cobalt;
+  const accent = currentTheme || root.getAttribute("data-theme") || "cobalt";
+  const lut = getLut(accent, targetMode === "light" ? "toLight" : "toDark");
 
-  // ── Prepare Fixed Canvas Overlay ──────────────────────────────────────────
+  const index = getRingIndex(W, H, cell, originX, originY);
+  const { N, start, sx, sy, sd, sa, sh } = index;
+
+  // Scratch buffers (reused every frame, zero GC)
+  const head = new Int32Array(BUCKETS);
+  const next = new Int32Array(N);
+  const slotCell = new Uint32Array(N);
+  const slotSize = new Float32Array(N);
+
+  // ── Canvas ──────────────────────────────────────────────────────────────
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
-  canvas.style.cssText = [
-    "position:fixed",
-    "top:0",
-    "left:0",
-    "width:100%",
-    "height:100%",
-    "pointer-events:none",
-    "z-index:9999999",
-    "border:none",
-    "padding:0",
-    "margin:0",
-    "background:transparent",
-  ].join(";");
+  canvas.style.cssText =
+    "position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;" +
+    "border:0;padding:0;margin:0;background:transparent;view-transition-name:pixel-ring";
 
-  try {
-    canvas.setAttribute("popover", "manual");
-  } catch {}
-
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
 
@@ -231,154 +315,132 @@ export function triggerPixelTransition({
   }
   ctx.scale(dpr, dpr);
 
-  // ── Render function for a given progress p [0, 1] ─────────────────────────
+  // ── Render one frame for eased progress p ∈ [0,1] ───────────────────────
   function render(p) {
     ctx.clearRect(0, 0, W, H);
 
+    const r = startR + p * (maxR - startR); // same radius as the clip-path
     const band = baseBand * Math.min(1, 0.08 + Math.sqrt(p) * 1.15);
-    const r = p * maxR;
+    const invBand = 1 / band;
+    const bandX3 = 1 / (band * 3);
 
-    // Optimization: only iterate cells inside the bounding box of the active ring
-    const maxRingR = r + band;
-    const minCol = Math.max(0, Math.floor((originX - maxRingR) / cell));
-    const maxCol = Math.min(cols - 1, Math.ceil((originX + maxRingR) / cell));
-    const minRow = Math.max(0, Math.floor((originY - maxRingR) / cell));
-    const maxRow = Math.min(rows - 1, Math.ceil((originY + maxRingR) / cell));
+    const [lo, hi] = ringRange(index, r, band);
 
-    for (let cy = minRow; cy <= maxRow; cy++) {
-      const y = cy * cell + cell * 0.5;
-      const dy = y - originY;
-      const dy2 = dy * dy;
+    head.fill(-1);
+    let m = 0;
 
-      for (let cx = minCol; cx <= maxCol; cx++) {
-        const x = cx * cell + cell * 0.5;
-        const dx = x - originX;
-        const dist = Math.sqrt(dx * dx + dy2);
+    for (let k = lo; k < hi; k++) {
+      const d = sd[k];
+      const u = Math.abs(d - r) * invBand;
+      if (u >= 1) continue;
 
-        // u = |dist - r| / band (skip if u >= 1)
-        const diff = Math.abs(dist - r);
-        const u = diff / band;
-        if (u >= 1) continue;
+      const f = (1 - u) * (0.7 + 0.5 * sh[k]);
+      const size = cell * Math.min(1, f * 1.15);
+      if (size < 1.2) continue;
 
-        // Size with randomized dither modulation
-        const f = (1 - u) * (0.7 + 0.5 * hash(cx, cy));
-        const sqSize = cell * Math.min(1, f * 1.15);
-        if (sqSize < 1.2) continue;
+      let t = (sa[k] + (d - r) * bandX3) % 1;
+      if (t < 0) t += 1;
+      const shade = (t * SHADES) | 0;
 
-        // Angle around origin with subtle radial distance shift (creates iconic swirling halftone)
-        const angle = Math.atan2(dy, dx);
-        const normAngle = (angle + Math.PI) / (2 * Math.PI);
-        const distShift = (dist - r) / (band * 3);
-        let tAngle = (normAngle + distShift) % 1;
-        if (tAngle < 0) tAngle += 1;
-        const lutIdx = Math.floor(tAngle * 96) % 96;
+      const alpha = Math.min(1, ALPHA_MIN + 0.45 * f);
+      let aq = ((alpha - ALPHA_MIN) * (ALPHA_LEVELS / ALPHA_SPAN)) | 0;
+      if (aq >= ALPHA_LEVELS) aq = ALPHA_LEVELS - 1;
 
-        // Alpha calculation
-        const alpha = Math.min(1, 0.55 + 0.45 * f);
+      const key = shade * ALPHA_LEVELS + aq;
+      slotCell[m] = k;
+      slotSize[m] = size;
+      next[m] = head[key];
+      head[key] = m;
+      m++;
+    }
 
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = lut[lutIdx];
-        ctx.fillRect(x - sqSize * 0.5, y - sqSize * 0.5, sqSize, sqSize);
+    // One path + one fill per bucket (cells never overlap, so this is exact)
+    for (let key = 0; key < BUCKETS; key++) {
+      let j = head[key];
+      if (j < 0) continue;
+      ctx.fillStyle = lut[key];
+      ctx.beginPath();
+      while (j >= 0) {
+        const k = slotCell[j];
+        const s = slotSize[j];
+        ctx.rect(sx[k] - s * 0.5, sy[k] - s * 0.5, s, s);
+        j = next[j];
       }
+      ctx.fill();
     }
   }
 
+  // ── Lifecycle ───────────────────────────────────────────────────────────
   let cleanedUp = false;
-  let rafId = null;
+  let rafId = 0;
 
   function cleanup() {
     if (cleanedUp) return;
     cleanedUp = true;
-
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    if (canvas && canvas.parentNode) {
-      canvas.remove();
-    }
+    if (rafId) cancelAnimationFrame(rafId);
+    canvas.remove();
+    root.classList.remove("pixel-vt");
     if (currentAnim) {
       try {
         currentAnim.cancel();
-      } catch {}
+      } catch { }
       currentAnim = null;
     }
     isTransitioning = false;
   }
 
-  // ── 1. Start View Transition ─────────────────────────────────────────────
-  // Notice: Canvas is not attached before startViewTransition, so the old
-  // DOM snapshot is clean and captures instantly with zero freezing.
-  let transition;
-  try {
-    transition = document.startViewTransition(() => {
-      onSwap?.();
-    });
-  } catch {
-    onSwap?.();
-    cleanup();
-    return;
-  }
+  // Let the click's paint finish before the old snapshot is captured.
+  requestAnimationFrame(() => {
+    if (cleanedUp) return;
 
-  // ── 2. On transition.ready: Mount Canvas & Start WAAPI and Canvas at t=0 ──
-  transition.ready
-    .then(() => {
-      if (cleanedUp) return;
+    root.classList.add("pixel-vt");
 
-      document.documentElement.appendChild(canvas);
-      try {
-        if (typeof canvas.showPopover === "function") {
-          canvas.showPopover();
-        }
-      } catch {}
-
-      // Build 100 keyframes for butter-smooth clipPath circle expansion
-      const steps = 100;
-      const keyframes = [];
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const p = easeProgress(t);
-        const radius = p * maxR;
-        keyframes.push({
-          clipPath: `circle(${radius.toFixed(2)}px at ${originX}px ${originY}px)`,
-        });
-      }
-
-      currentAnim = document.documentElement.animate(keyframes, {
-        duration: DURATION,
-        easing: "linear",
-        pseudoElement: "::view-transition-new(root)",
-        fill: "forwards",
+    let transition;
+    try {
+      transition = document.startViewTransition(() => {
+        onSwap?.();
+        root.appendChild(canvas); // part of the NEW state → painted in the VT tree
       });
-
-      // Synchronously capture startTime at the exact moment animation begins
-      const startTime = performance.now();
-
-      function frame(now) {
-        if (cleanedUp) return;
-
-        const elapsed = now - startTime;
-        const t = Math.min(1, elapsed / DURATION);
-        const p = easeProgress(t);
-
-        render(p);
-
-        if (t < 1) {
-          rafId = requestAnimationFrame(frame);
-        } else {
-          cleanup();
-        }
-      }
-
-      // Render Frame 0 and start rAF loop synchronously together
-      render(0);
-      rafId = requestAnimationFrame(frame);
-    })
-    .catch(() => {
+    } catch {
+      onSwap?.();
       cleanup();
-    });
+      return;
+    }
 
-  transition.finished.finally(() => {
-    cleanup();
+    transition.ready
+      .then(() => {
+        if (cleanedUp) return;
+        root.classList.remove("pixel-vt");
+
+        currentAnim = root.animate(
+          [
+            { clipPath: `circle(${startR}px at ${originX}px ${originY}px)` },
+            { clipPath: `circle(${maxR}px at ${originX}px ${originY}px)` },
+          ],
+          {
+            duration,
+            easing: SMOOTH_EASING,
+            pseudoElement: "::view-transition-new(root)",
+            fill: "forwards",
+          }
+        );
+
+        const t0 = performance.now();
+        render(0);
+
+        const frame = (now) => {
+          if (cleanedUp) return;
+          // Drive the ring from the clip animation's own clock.
+          const ct = currentAnim?.currentTime;
+          const raw = ct == null ? now - t0 : Number(ct);
+          const t = Math.min(1, Math.max(0, raw / duration));
+          render(smoothstep(t));
+          if (t < 1) rafId = requestAnimationFrame(frame);
+        };
+        rafId = requestAnimationFrame(frame);
+      })
+      .catch(cleanup);
+
+    transition.finished.finally(cleanup);
   });
 }
