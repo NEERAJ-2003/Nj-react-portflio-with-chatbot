@@ -54,12 +54,12 @@ export default function Experience() {
                 </Reveal>
               </div>
               <div className="relative min-w-0">
-                <div className="timeline-dot secondary absolute -left-[33px] sm:-left-[41px] top-0 w-4 h-4 bg-secondary rounded-full shadow-[0_0_15px_rgba(179,204,191,0.8)]" />
+                <div className="timeline-dot tertiary absolute -left-[33px] sm:-left-[41px] top-0 w-4 h-4 bg-tertiary rounded-full shadow-[0_0_15px_var(--theme-accent-glow)]" />
                 <Reveal delay={240}>
                   <div className="glass-card p-4 sm:p-6 rounded-2xl min-w-0">
-                    <span className="inline-block px-3 py-1 rounded bg-secondary/10 text-secondary font-label text-xs mb-3">2019 - 2021</span>
+                    <span className="inline-block px-3 py-1 rounded bg-tertiary/10 text-tertiary font-label text-xs mb-3">2019 - 2021</span>
                     <h4 className="text-lg sm:text-xl font-bold font-headline mb-1">Higher Secondary Education</h4>
-                    <p className="text-secondary-dim font-medium mb-3 text-sm sm:text-base">Computer Science</p>
+                    <p className="text-tertiary-dim font-medium mb-3 text-sm sm:text-base">Computer Science</p>
                     <p className="text-sm sm:text-base text-on-surface-variant font-label">
                       Secured <span className="text-on-surface font-semibold">98.3%</span> in core subjects. Developed a strong foundation in logical reasoning and physics.
                     </p>

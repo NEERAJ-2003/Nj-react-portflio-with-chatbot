@@ -95,8 +95,8 @@ export default function Contact() {
               </Reveal>
 
               <Reveal delay={260}>
-                <div className="flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl glass-card border border-secondary/15 min-w-0">
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary shrink-0">
+                <div className="flex items-center gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl glass-card border border-primary/15 min-w-0">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
                     <span className="material-symbols-outlined">location_on</span>
                   </div>
                   <div className="flex-1 min-w-0">

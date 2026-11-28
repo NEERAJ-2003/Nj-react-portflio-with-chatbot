@@ -2114,15 +2114,29 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  border: 1px solid rgba(105, 156, 255, 0.18);
+  border: 1px solid color-mix(in srgb, var(--color-primary, #699cff) 20%, transparent);
   background: rgba(34, 38, 45, 0.5);
   color: #a8abb5;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
-.copy-btn:hover { color: #e2e5ef; border-color: rgba(105, 156, 255, 0.4); }
+.copy-btn:hover {
+  color: var(--color-primary, #699cff);
+  border-color: color-mix(in srgb, var(--color-primary, #699cff) 45%, transparent);
+}
+[data-mode="light"] .copy-btn {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.12);
+  color: #334155;
+}
+[data-mode="light"] .copy-btn:hover {
+  background: color-mix(in srgb, var(--color-primary, #699cff) 10%, #ffffff);
+  border-color: color-mix(in srgb, var(--color-primary, #699cff) 45%, transparent);
+  color: var(--color-primary, #699cff);
+}
 .copy-btn .material-symbols-outlined { font-size: 18px; }
 
 .back-to-top {
