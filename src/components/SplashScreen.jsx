@@ -110,8 +110,8 @@ export default function SplashScreen({ onDone }) {
             />
             <defs>
               <linearGradient id="splashGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                <stop offset="0%"   stopColor="#699cff" />
-                <stop offset="100%" stopColor="#ddb7ff" />
+                <stop offset="0%"   stopColor="var(--color-primary, #699cff)" />
+                <stop offset="100%" stopColor="var(--color-tertiary, #ddb7ff)" />
               </linearGradient>
             </defs>
           </svg>
@@ -119,8 +119,8 @@ export default function SplashScreen({ onDone }) {
           {/* Inner glowing dot */}
           <div
             className="absolute inset-0 m-auto w-3 h-3 rounded-full
-                        bg-gradient-to-br from-primary to-tertiary
-                        shadow-[0_0_16px_6px_rgba(105,156,255,0.4)]"
+                        bg-gradient-to-br from-primary to-tertiary"
+            style={{ boxShadow: "0 0 16px 6px var(--theme-accent-glow)" }}
           />
         </div>
 
@@ -143,7 +143,7 @@ export default function SplashScreen({ onDone }) {
             className="h-full rounded-full bg-gradient-to-r from-primary to-tertiary"
             style={{
               width: `${barWidth}%`,
-              boxShadow: "0 0 8px rgba(105,156,255,0.6)",
+              boxShadow: "0 0 8px var(--theme-accent-glow)",
             }}
           />
         </div>
