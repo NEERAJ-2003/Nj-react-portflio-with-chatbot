@@ -250,13 +250,6 @@ const KB = [
   },
   {
     keywords: [
-      "code", "show code", "code snippet", "python code", "fastapi code",
-      "example code", "sample code", "code example", "show me code", "write code", "code style", "sample"
-    ],
-    answer: "Here is a sample of Neeraj's FastAPI backend service with Ed25519 signature verification:\n\n```python\nfrom fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Sentinel Governance Engine\", version=\"2.0\")\n\nclass AuditPayload(BaseModel):\n    agent_id: str\n    action: str\n    signature: str\n\n@app.post(\"/v1/governance/verify\")\nasync def verify_agent_action(payload: AuditPayload):\n    # Sub-10ms policy audit\n    is_valid = verify_ed25519(payload.signature)\n    if not is_valid:\n        raise HTTPException(status_code=403, detail=\"Untrusted payload\")\n    return {\"status\": \"verified\", \"latency_ms\": 8.4}\n```\n\nYou can also explore the live interactive endpoints in the API Sandbox!"
-  },
-  {
-    keywords: [
       "architecture", "pipeline", "system design", "system architecture", "workflow",
       "mri pipeline", "how does brain tumor work", "tumor pipeline", "clahe", "cnn extraction",
       "genetic algorithm", "optimizer", "diagnostic output", "4 stages", "four stages"
