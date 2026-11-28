@@ -792,8 +792,7 @@ export default function Chatbot() {
               </div>
               <div className="freya-splash-title">Freya AI Assistant</div>
               <div className="freya-splash-badge">
-                <span className="freya-status-dot" />
-                <span>Online • Trained on Neeraj's Portfolio</span>
+                <span>Trained on Neeraj's Portfolio</span>
               </div>
               <div className="freya-splash-hint">Connecting to workspace...</div>
             </div>
