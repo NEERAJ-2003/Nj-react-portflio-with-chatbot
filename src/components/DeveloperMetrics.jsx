@@ -23,7 +23,7 @@ export default function DeveloperMetrics() {
     followers: 4,
     following: 6,
     avatar_url: "https://avatars.githubusercontent.com/u/148782490?v=4",
-    bio: "Python Developer | FastAPI & Django | AI & ML Enthusiast",
+    bio: "Software Engineer | FastAPI & Django | AI & ML Enthusiast",
     loading: false,
   });
 

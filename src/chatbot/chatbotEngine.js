@@ -75,7 +75,7 @@ const SKILL_KNOWN = [
     percent: null,
     aliases: ["dsa", "leetcode", "data structures", "algorithms", "coding practice",
       "problem solving", "competitive programming", "coding challenges"],
-    extra: "150+ problems solved on LeetCode as part of sharpening data structures & algorithms."
+    extra: "160+ problems solved on LeetCode as part of sharpening data structures & algorithms."
   },
 ];
 
@@ -147,7 +147,7 @@ function skillsAnswer(question) {
   }
 
   if (listScore > 0) {
-    return "Python (Django) – 90%, FastAPI – 85%, REST APIs – 85%, SQL & PostgreSQL – 85%, Frontend (HTML/CSS/JS) – 80%. He also applies AI/ML for medical data analysis (e.g. CNNs + Genetic Algorithms in his Brain Tumor Detection project) and has solved 130+ DSA problems on LeetCode. Ask me about any of these for more detail!";
+    return "Python – 90%, FastAPI / Djnago – 85%, REST APIs – 85%, SQL & PostgreSQL – 85%, Frontend (HTML/CSS/JS) – 80%. He also applies AI/ML for medical data analysis (e.g. CNNs + Genetic Algorithms in his Brain Tumor Detection project) and has solved 130+ DSA problems on LeetCode. Ask me about any of these for more detail!";
   }
   return null;
 }
@@ -347,7 +347,7 @@ const KB = [
     keywords: ["achievement", "achievements", "stats", "highlight", "accomplishment", "his stats", "quick stats",
       "key numbers", "at a glance", "his achievements", "notable achievements", "accolades",
       "awards", "recognition"],
-    answer: "Quick stats: 150+ LeetCode problems solved, 9+ projects built, 9.15 CGPA in B.Tech."
+    answer: "Quick stats: 160+ LeetCode problems solved, 9+ projects built, 9.15 CGPA in B.Tech."
   },
   {
     keywords: ["resume", "cv", "download resume", "download cv", "can i get his resume",
