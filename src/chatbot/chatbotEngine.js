@@ -514,6 +514,20 @@ export function isSmalltalk(question) {
   return best === 0;
 }
 
+// Strict chat-management intent detector — never collides with portfolio KB
+const CLEAR_CHAT_PATTERNS = [
+  /\b(delete|clear|wipe|erase|remove|reset)\s*(this\s+|the\s+|my\s+|our\s+|all\s+)?(chat|chats|conversation|messages|history|session)\b/i,
+  /\b(new|fresh)\s*(chat|session|conversation)\b/i,
+];
+
+const KB_GUARD_RE = /\b(project|projects|portfolio|build|built|architecture|fastapi|django|python|traceo|tumor|balance|sentinel)\b/i;
+
+export function isClearChatCommand(question) {
+  if (!question || typeof question !== "string") return false;
+  if (KB_GUARD_RE.test(question)) return false;
+  return CLEAR_CHAT_PATTERNS.some((re) => re.test(question));
+}
+
 export const THINKING_PHRASES = [
   "Thinking...",
   "Let me check...",

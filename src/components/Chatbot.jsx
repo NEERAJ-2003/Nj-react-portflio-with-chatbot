@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { findAnswer, getGreeting } from "../chatbot/chatbotEngine";
+import { findAnswer, getGreeting, isClearChatCommand } from "../chatbot/chatbotEngine";
 import VoiceVisualizer from "./VoiceVisualizer";
 import { triggerVaporize } from "../utils/vaporizeAnimation";
 
@@ -451,10 +451,22 @@ export default function Chatbot() {
     return id;
   }
 
-  function updateMessage(id, text, sender, action = null) {
+  function updateMessage(id, text, sender, action = null, extra = null) {
     setMessages((prev) =>
       prev.map((m) =>
-        m.id === id ? { ...m, text, sender: sender ?? m.sender, action: action ?? m.action } : m
+        m.id === id
+          ? { ...m, text, sender: sender ?? m.sender, action: action ?? m.action, ...extra }
+          : m
+      )
+    );
+  }
+
+  function dismissClearConfirmation(id) {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === id
+          ? { ...m, text: "No problem — keeping our current conversation.", confirmClear: false }
+          : m
       )
     );
   }
@@ -484,7 +496,7 @@ export default function Chatbot() {
     }
   }
 
-  function typeOutMessage(id, text, speed = 36, action = null) {
+  function typeOutMessage(id, text, speed = 36, action = null, onCompleteExtra = null) {
     if (activeTypingTimerRef.current) {
       clearInterval(activeTypingTimerRef.current);
       activeTypingTimerRef.current = null;
@@ -496,8 +508,9 @@ export default function Chatbot() {
     }
     activeTypingTimerRef.current = setInterval(() => {
       i++;
-      updateMessage(id, text.slice(0, i), null, action);
-      if (i >= text.length) {
+      const isDone = i >= text.length;
+      updateMessage(id, text.slice(0, i), null, action, isDone ? onCompleteExtra : null);
+      if (isDone) {
         clearInterval(activeTypingTimerRef.current);
         activeTypingTimerRef.current = null;
         if (activeBotMsgIdRef.current === id) {
@@ -628,6 +641,9 @@ export default function Chatbot() {
       action = { label: "🚀 View Featured Projects", href: "#projects" };
     }
 
+    // Check for explicit chat-clear / new-session command before KB lookup
+    const isClearCmd = isClearChatCommand(text);
+
     // Scale thinking duration by input length:
     // Minimum 3000ms (3s) for short inputs ("hello", "hai"), increasing smoothly for longer prompts
     const id = addMessage("", "typing");
@@ -635,6 +651,17 @@ export default function Chatbot() {
     const thinkDelay = Math.min(7000, 3000 + Math.max(0, text.length - 5) * 45);
 
     activeTimerRef.current = setTimeout(() => {
+      if (isClearCmd) {
+        updateMessage(id, "", "bot");
+        typeOutMessage(
+          id,
+          "Would you like me to clear this chat and start a new session?",
+          30,
+          null,
+          { confirmClear: true }
+        );
+        return;
+      }
       const answer = findAnswer(text);
       updateMessage(id, "", "bot");
       typeOutMessage(id, answer, 36, action);
@@ -869,6 +896,29 @@ export default function Chatbot() {
                       renderMessageContent(m.text)
                     )}
                   </div>
+
+                  {/* Responsive Clear-Chat / New-Session Confirmation */}
+                  {m.confirmClear && m.sender === "bot" && (
+                    <div className="flex flex-wrap items-center gap-2 pl-1 pt-1.5 w-full">
+                      <button
+                        type="button"
+                        onClick={clearChat}
+                        disabled={isVaporizing}
+                        className="px-3 py-1.5 min-h-[34px] rounded-xl bg-primary text-on-primary text-[11px] sm:text-xs font-label font-semibold hover:opacity-90 active:scale-95 transition-all flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-40"
+                      >
+                        <span className="material-symbols-outlined text-[14px]">delete_sweep</span>
+                        <span>Yes, Clear Chat</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => dismissClearConfirmation(m.id)}
+                        disabled={isVaporizing}
+                        className="px-3 py-1.5 min-h-[34px] rounded-xl bg-surface-container border border-outline-variant/40 text-on-surface-variant text-[11px] sm:text-xs font-label font-medium hover:text-on-surface hover:bg-surface-container-high active:scale-95 transition-all cursor-pointer disabled:opacity-40"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
 
                   {/* Action Button inside Chat */}
                   {m.action && m.sender === "bot" && (
