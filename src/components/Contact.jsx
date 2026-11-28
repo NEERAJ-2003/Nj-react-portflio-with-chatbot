@@ -2,16 +2,15 @@ import { useState } from "react";
 import DinoGame from "./DinoGame";
 import Reveal from "./Reveal";
 
-function copyText(value, label) {
+function copyText(value) {
   navigator.clipboard?.writeText(value);
-  window.dispatchEvent(new CustomEvent("portfolio-toast", { detail: `${label} copied` }));
 }
 
 export default function Contact() {
   const [copied, setCopied] = useState("");
 
   function copy(value, label) {
-    copyText(value, label);
+    copyText(value);
     setCopied(label);
     setTimeout(() => setCopied(""), 1600);
   }

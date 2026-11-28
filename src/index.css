@@ -2059,7 +2059,7 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(420px circle at var(--spot-x) var(--spot-y), rgba(105, 156, 255, 0.2), transparent 42%);
+  background: radial-gradient(420px circle at var(--spot-x) var(--spot-y), color-mix(in srgb, var(--color-primary, #699cff) 20%, transparent), transparent 42%);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
