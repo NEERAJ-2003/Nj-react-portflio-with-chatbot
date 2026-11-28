@@ -94,9 +94,16 @@ function CodeCard({ lang, code }) {
   );
 }
 
-function renderMessageContent(text) {
+function renderMessageContent(text, isStreaming = false) {
   // Only parse if the text has at least one complete code block
-  if (!CODE_BLOCK_RE.test(text)) return <span>{text}</span>;
+  if (!CODE_BLOCK_RE.test(text)) {
+    return (
+      <>
+        <span>{text}</span>
+        {isStreaming && <span className="freya-stream-dot" aria-hidden="true" />}
+      </>
+    );
+  }
 
   const parts = [];
   let lastIndex = 0;
@@ -118,9 +125,14 @@ function renderMessageContent(text) {
   // Trailing text after last code block
   if (lastIndex < text.length) {
     const after = text.slice(lastIndex).trim();
-    if (after) parts.push(<span key={`t-end`}>{after}</span>);
+    if (after) parts.push(<span key="t-end">{after}</span>);
   }
-  return <>{parts}</>;
+  return (
+    <>
+      {parts}
+      {isStreaming && <span className="freya-stream-dot" aria-hidden="true" />}
+    </>
+  );
 }
 
 
@@ -496,20 +508,29 @@ export default function Chatbot() {
     }
   }
 
-  function typeOutMessage(id, text, speed = 36, action = null, onCompleteExtra = null) {
+  function typeOutMessage(id, text, speed = 42, action = null, onCompleteExtra = null) {
     if (activeTypingTimerRef.current) {
       clearInterval(activeTypingTimerRef.current);
       activeTypingTimerRef.current = null;
     }
+    // Stream in word/token chunks for a smooth, natural AI response flow
+    const tokens = text.match(/\S+\s*/g) || [text];
     let i = 0;
-    updateMessage(id, "", null, action);
+    updateMessage(id, "", null, action, { isStreaming: true });
     if (voiceEnabledRef.current) {
       speakAnswer(text);
     }
     activeTypingTimerRef.current = setInterval(() => {
       i++;
-      const isDone = i >= text.length;
-      updateMessage(id, text.slice(0, i), null, action, isDone ? onCompleteExtra : null);
+      const isDone = i >= tokens.length;
+      const partial = isDone ? text : tokens.slice(0, i).join("");
+      updateMessage(
+        id,
+        partial,
+        null,
+        action,
+        isDone ? { isStreaming: false, ...onCompleteExtra } : { isStreaming: true }
+      );
       if (isDone) {
         clearInterval(activeTypingTimerRef.current);
         activeTypingTimerRef.current = null;
@@ -888,11 +909,17 @@ export default function Chatbot() {
                   key={m.id}
                   className={`w-full flex flex-col ${isUser ? "items-end" : "items-start"} space-y-1`}
                 >
-                  <div className={`chat-msg ${m.sender}`}>
+                  {m.sender === "bot" && (
+                    <div className="freya-msg-label">
+                      <span className="material-symbols-outlined text-[12px] text-primary">auto_awesome</span>
+                      <span>Freya</span>
+                    </div>
+                  )}
+                  <div className={`chat-msg ${m.sender} ${m.isStreaming ? "is-streaming" : ""}`}>
                     {m.sender === "typing" ? (
                       <AiThinkingSparkle />
                     ) : (
-                      renderMessageContent(m.text)
+                      renderMessageContent(m.text, Boolean(m.isStreaming))
                     )}
                   </div>
 
