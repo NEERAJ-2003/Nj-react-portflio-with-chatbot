@@ -636,6 +636,17 @@ body {
   animation: freyaGreetingIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
   user-select: none;
 }
+.freya-greeting-screen.no-slide {
+  animation: freyaGreetingFadeIn 0.22s ease both;
+}
+.freya-greeting-screen.no-slide .freya-greeting-star,
+.freya-greeting-screen.no-slide .freya-greeting-sub {
+  animation: none;
+}
+@keyframes freyaGreetingFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
 @keyframes freyaGreetingIn {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -877,32 +888,53 @@ body {
   align-self: flex-start;
   margin-right: auto;
   background: color-mix(in srgb, var(--color-primary, #699cff) 8%, rgba(28, 32, 42, 0.8));
-  border: 1px solid color-mix(in srgb, var(--color-primary, #699cff) 16%, transparent);
-  color: #a8abb5;
-  font-style: italic;
-  display: flex;
+  border: 1px solid color-mix(in srgb, var(--color-primary, #699cff) 18%, transparent);
+  padding: 6px 10px;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
 }
 
-@keyframes typing-dot {
-  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
-  30%           { transform: translateY(-3px); opacity: 1; }
-}
-.typing-dots {
+.ai-thinking-wrap {
   display: inline-flex;
-  gap: 3px;
-  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary, #699cff);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-primary, #699cff) 55%, transparent));
 }
-.typing-dots span {
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--color-primary, #699cff);
-  animation: typing-dot 1.1s ease-in-out infinite;
+
+.ai-thinking-svg {
+  display: block;
+  overflow: visible;
 }
-.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-.typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+.ai-star-main {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aiStarMainPulse 1.5s ease-in-out infinite;
+}
+
+.ai-star-top {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aiStarTwinkle 1.5s ease-in-out 0.28s infinite;
+}
+
+.ai-star-bot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aiStarTwinkle 1.5s ease-in-out 0.56s infinite;
+}
+
+@keyframes aiStarMainPulse {
+  0%, 100% { transform: scale(0.92) rotate(0deg); opacity: 0.78; }
+  50%      { transform: scale(1.1) rotate(8deg); opacity: 1; }
+}
+
+@keyframes aiStarTwinkle {
+  0%, 100% { transform: scale(0.65); opacity: 0.35; }
+  50%      { transform: scale(1.18); opacity: 1; }
+}
 
 #chat-input-area {
   display: flex;

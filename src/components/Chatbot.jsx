@@ -1,7 +1,44 @@
 import { useEffect, useRef, useState } from "react";
-import { findAnswer, isSmalltalk, pickThinkingPhrase, getGreeting } from "../chatbot/chatbotEngine";
+import { findAnswer, getGreeting } from "../chatbot/chatbotEngine";
 import VoiceVisualizer from "./VoiceVisualizer";
 import { triggerVaporize } from "../utils/vaporizeAnimation";
+
+// ── AI Thinking Sparkle Cluster (matches 3-star reference design) ──────────────
+function AiThinkingSparkle() {
+  return (
+    <span className="ai-thinking-wrap" aria-label="Freya is thinking">
+      <svg
+        className="ai-thinking-svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Main large outlined 4-point star on the left */}
+        <path
+          className="ai-star-main"
+          d="M9.5 4.2L11.2 9.3L16.3 11L11.2 12.7L9.5 17.8L7.8 12.7L2.7 11L7.8 9.3L9.5 4.2Z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        {/* Top-right smaller filled 4-point star */}
+        <path
+          className="ai-star-top"
+          d="M18.2 2.4L19.1 5.1L21.8 6L19.1 6.9L18.2 9.6L17.3 6.9L14.6 6L17.3 5.1L18.2 2.4Z"
+          fill="currentColor"
+        />
+        {/* Bottom-right smaller filled 4-point star */}
+        <path
+          className="ai-star-bot"
+          d="M18.2 13.8L19.1 16.5L21.8 17.4L19.1 18.3L18.2 21L17.3 18.3L14.6 17.4L17.3 16.5L18.2 13.8Z"
+          fill="currentColor"
+        />
+      </svg>
+    </span>
+  );
+}
 
 // ── Code-card renderer ────────────────────────────────────────────────────────
 const CODE_BLOCK_RE = /```(\w*)\n([\s\S]*?)```/g;
@@ -91,6 +128,7 @@ export default function Chatbot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [isVaporizing, setIsVaporizing] = useState(false);
+  const [skipGreetingAnim, setSkipGreetingAnim] = useState(false);
   const [input, setInput] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
@@ -530,6 +568,10 @@ export default function Chatbot() {
       container,
       accentColor: accent,
       greetingText: getGreeting(),
+      onRevealGreeting: () => {
+        setSkipGreetingAnim(true);
+        setMessages([]);
+      },
       onComplete: () => {
         setMessages([]);
         setIsVaporizing(false);
@@ -566,6 +608,7 @@ export default function Chatbot() {
 
     // Interrupt any previous pending question or ongoing typing
     cancelActiveGeneration();
+    setSkipGreetingAnim(false);
 
     addMessage(text, "user");
     setInput("");
@@ -585,30 +628,13 @@ export default function Chatbot() {
       action = { label: "🚀 View Featured Projects", href: "#projects" };
     }
 
-    if (isSmalltalk(text)) {
-      const id = addMessage("", "bot");
-      activeBotMsgIdRef.current = id;
-      activeTimerRef.current = setTimeout(() => {
-        typeOutMessage(id, findAnswer(text), 36, action);
-      }, 250);
-      return;
-    }
-
-    let currentPhrase = pickThinkingPhrase(null);
-    const id = addMessage(currentPhrase, "typing");
+    // Scale thinking duration by input length:
+    // Minimum 3000ms (3s) for short inputs ("hello", "hai"), increasing smoothly for longer prompts
+    const id = addMessage("", "typing");
     activeBotMsgIdRef.current = id;
-    const thinkDelay = 1200 + Math.random() * 800;
-
-    activePhraseTimerRef.current = setInterval(() => {
-      currentPhrase = pickThinkingPhrase(currentPhrase);
-      updateMessage(id, currentPhrase);
-    }, 550);
+    const thinkDelay = Math.min(7000, 3000 + Math.max(0, text.length - 5) * 45);
 
     activeTimerRef.current = setTimeout(() => {
-      if (activePhraseTimerRef.current) {
-        clearInterval(activePhraseTimerRef.current);
-        activePhraseTimerRef.current = null;
-      }
       const answer = findAnswer(text);
       updateMessage(id, "", "bot");
       typeOutMessage(id, answer, 36, action);
@@ -821,7 +847,7 @@ export default function Chatbot() {
           <div id="chat-messages" ref={messagesRef} className={`relative ${messages.length === 0 && !isIntroActive ? "freya-empty-state" : ""}`}>
             {/* Time-based greeting — shown only when no messages yet (like Claude) */}
             {messages.length === 0 && !isIntroActive && (
-              <div className="freya-greeting-screen">
+              <div className={`freya-greeting-screen ${skipGreetingAnim ? "no-slide" : ""}`}>
                 <div className="freya-greeting-row">
                   <span className="freya-greeting-star material-symbols-outlined">auto_awesome</span>
                   <span className="freya-greeting-text">{getGreeting()}</span>
@@ -837,15 +863,11 @@ export default function Chatbot() {
                   className={`w-full flex flex-col ${isUser ? "items-end" : "items-start"} space-y-1`}
                 >
                   <div className={`chat-msg ${m.sender}`}>
-                    {m.sender === "typing" && (
-                      <span className="typing-dots">
-                        <span />
-                        <span />
-                        <span />
-                      </span>
+                    {m.sender === "typing" ? (
+                      <AiThinkingSparkle />
+                    ) : (
+                      renderMessageContent(m.text)
                     )}
-                    {m.sender !== "typing" && renderMessageContent(m.text)}
-                    {m.sender === "typing" && m.text}
                   </div>
 
                   {/* Action Button inside Chat */}
