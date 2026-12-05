@@ -38,7 +38,8 @@ const TYPO_VOCAB = [
   "postman", "biometric", "genetic", "tumor", "tumour", "governance", "emerald",
   "cobalt", "violet", "amber", "playground", "kubernetes", "mongodb", "graphql",
   "switch", "change", "toggle", "enable", "apply", "filter", "search", "scroll",
-  "preview", "light", "dark", "theme", "mode", "current", "active"
+  "preview", "light", "white", "dark", "black", "night", "theme", "mode",
+  "accent", "current", "active", "blue", "green", "purple", "orange", "gold"
 ];
 
 const SHORT_TYPOS = {
@@ -565,51 +566,89 @@ function detectUiCommand(question, uiContext = {}) {
 
   if (!UI_ACTION_VERBS.test(q)) return null;
 
-  // 1. Theme Accent Switches
-  for (const theme of ["cobalt", "emerald", "violet", "amber"]) {
-    if (hasWord(q, theme)) {
-      const label = cap(theme);
-      if (currentTheme === theme) {
-        return {
-          text: `Already using the ${label} theme.`,
-          uiCommand: null,
-        };
-      }
-      return {
-        text: `Switched the portfolio accent theme to ${label}.`,
-        uiCommand: { event: `set-theme-${theme}`, keepChatOpen: true },
-        followUps: ["Switch to light mode", "Try violet theme", "Tell me about Sentinel"],
-      };
+  // 1 & 2. Combined or Single Color Mode + Accent Theme Switches
+  const THEME_ALIASES = [
+    { id: "cobalt", words: ["cobalt", "blue"] },
+    { id: "emerald", words: ["emerald", "green"] },
+    { id: "violet", words: ["violet", "purple"] },
+    { id: "amber", words: ["amber", "orange", "gold", "yellow"] },
+  ];
+  let requestedTheme = null;
+  for (const t of THEME_ALIASES) {
+    if (t.words.some((w) => hasWord(q, w))) {
+      requestedTheme = t.id;
+      break;
     }
   }
 
-  // 2. Color Mode (Light / Dark / Toggle)
-  if (hasWord(q, "light") && /\b(light|mode|theme)\b/i.test(q)) {
-    if (currentMode === "light") {
+  let requestedMode = null;
+  const hasLightWord = hasWord(q, "light") || hasWord(q, "white");
+  const hasDarkWord = hasWord(q, "dark") || hasWord(q, "black") || hasWord(q, "night");
+  if (hasLightWord && /\b(light|white|mode|theme|accent)\b/i.test(q)) {
+    requestedMode = "light";
+  } else if (hasDarkWord && /\b(dark|black|night|mode|theme|accent)\b/i.test(q)) {
+    requestedMode = "dark";
+  }
+
+  if (requestedMode && requestedTheme) {
+    const modeAlready = requestedMode === currentMode;
+    const themeAlready = requestedTheme === currentTheme;
+    const modeLabel = cap(requestedMode);
+    const themeLabel = cap(requestedTheme);
+
+    if (modeAlready && themeAlready) {
       return {
-        text: "Already in Light mode.",
+        text: `Already in ${modeLabel} mode with the ${themeLabel} accent theme.`,
+        uiCommand: null,
+      };
+    }
+    if (modeAlready) {
+      return {
+        text: `Already in ${modeLabel} mode; switched the accent theme to ${themeLabel}.`,
+        uiCommand: { event: "set-appearance", detail: { theme: requestedTheme }, keepChatOpen: true },
+      };
+    }
+    if (themeAlready) {
+      return {
+        text: `Switched to ${modeLabel} mode (already using the ${themeLabel} accent).`,
+        uiCommand: { event: "set-appearance", detail: { mode: requestedMode }, keepChatOpen: true },
+      };
+    }
+    return {
+      text: `Switched to ${modeLabel} mode with the ${themeLabel} accent theme.`,
+      uiCommand: { event: "set-appearance", detail: { mode: requestedMode, theme: requestedTheme }, keepChatOpen: true },
+    };
+  }
+
+  if (requestedTheme) {
+    const label = cap(requestedTheme);
+    if (currentTheme === requestedTheme) {
+      return {
+        text: `Already using the ${label} theme.`,
         uiCommand: null,
       };
     }
     return {
-      text: "Switched the portfolio to Light mode.",
-      uiCommand: { event: "set-mode-light", keepChatOpen: true },
-      followUps: ["Switch to dark mode", "Try emerald theme"],
+      text: `Switched the portfolio accent theme to ${label}.`,
+      uiCommand: { event: `set-theme-${requestedTheme}`, keepChatOpen: true },
+      followUps: ["Switch to light mode", "Try violet theme", "Tell me about Sentinel"],
     };
   }
-  if (hasWord(q, "dark") && /\b(dark|mode|theme)\b/i.test(q)) {
-    if (currentMode === "dark") {
+
+  if (requestedMode) {
+    const label = cap(requestedMode);
+    if (currentMode === requestedMode) {
       return {
-        text: "Already in Dark mode.",
+        text: `Already in ${label} mode.`,
         uiCommand: null,
       };
     }
     return {
-      text: "Switched the portfolio to Dark mode.",
-      uiCommand: { event: "set-mode-dark", keepChatOpen: true },
-      followUps: ["Switch to light mode", "Try violet theme"],
+      text: `Switched the portfolio to ${label} mode.`,
+      uiCommand: { event: `set-mode-${requestedMode}`, keepChatOpen: true },
     };
   }
+
   if (/\b(toggle\s*(mode|theme)|switch\s*mode)\b/i.test(q)) {
     const nextModeLabel = currentMode === "dark" ? "Light" : "Dark";
     return {

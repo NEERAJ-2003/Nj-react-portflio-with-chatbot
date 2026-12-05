@@ -59,12 +59,15 @@ export default function App() {
     };
   }, [splashDone]);
 
-  function applyMode(newMode, originEvent = null) {
-    if (newMode === mode && originEvent !== false) return;
+  function applyMode(newMode, originEvent = null, themeOverride = null) {
+    if (newMode === mode && !themeOverride && originEvent !== false) return;
     const update = () => {
       setMode(newMode);
       localStorage.setItem("portfolio-mode", newMode);
       document.documentElement.setAttribute("data-mode", newMode);
+      if (themeOverride) {
+        applyTheme(themeOverride);
+      }
     };
 
     if (originEvent === false) {
@@ -74,7 +77,7 @@ export default function App() {
 
     triggerPixelTransition({
       targetMode: newMode,
-      currentTheme: theme,
+      currentTheme: themeOverride || theme,
       originEvent,
       onSwap: update,
       duration: 2400,
@@ -151,6 +154,16 @@ export default function App() {
     function handleSetModeLight() {
       applyMode("light");
     }
+    function handleSetAppearance(e) {
+      const { mode: nextMode, theme: nextTheme } = e?.detail || {};
+      if (nextMode && nextTheme && nextMode !== mode) {
+        applyMode(nextMode, null, nextTheme);
+      } else if (nextMode && nextMode !== mode) {
+        applyMode(nextMode);
+      } else if (nextTheme) {
+        applyTheme(nextTheme);
+      }
+    }
 
     window.addEventListener("open-resume-modal", handleOpenResume);
     window.addEventListener("open-project-modal", handleOpenProject);
@@ -161,6 +174,7 @@ export default function App() {
     window.addEventListener("toggle-theme-mode", handleToggleThemeMode);
     window.addEventListener("set-mode-dark", handleSetModeDark);
     window.addEventListener("set-mode-light", handleSetModeLight);
+    window.addEventListener("set-appearance", handleSetAppearance);
 
     return () => {
       window.removeEventListener("open-resume-modal", handleOpenResume);
@@ -172,6 +186,7 @@ export default function App() {
       window.removeEventListener("toggle-theme-mode", handleToggleThemeMode);
       window.removeEventListener("set-mode-dark", handleSetModeDark);
       window.removeEventListener("set-mode-light", handleSetModeLight);
+      window.removeEventListener("set-appearance", handleSetAppearance);
     };
   }, [mode, theme]);
 
