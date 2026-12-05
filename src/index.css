@@ -3148,4 +3148,71 @@ body:has(.portfolio-modal-overlay) #chat-window {
   color: #1e293b;
 }
 
+/* ── Interactive Technical Arsenal (Skills) ── */
+.skill-domain-btn {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+.skill-domain-btn.is-active {
+  border-color: var(--color-primary, #699cff);
+  background: color-mix(in srgb, var(--color-primary, #699cff) 10%, rgba(40, 40, 43, 0.72));
+  box-shadow: 0 0 24px -6px var(--theme-accent-glow, rgba(105, 156, 255, 0.35));
+}
+
+.skill-chip {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-on-surface, #f5f5f7);
+  transition: border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.skill-chip.is-active {
+  background: var(--color-primary, #699cff);
+  border-color: var(--color-primary, #699cff);
+  color: #0b0e14;
+  font-weight: 600;
+  box-shadow: 0 4px 16px -3px var(--theme-accent-glow, rgba(105, 156, 255, 0.45));
+}
+
+.skill-evidence-panel {
+  animation: skillEvidenceIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes skillEvidenceIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.skill-benchmark-btn {
+  border: 1px solid transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.skill-benchmark-btn.is-active {
+  border-color: var(--color-primary, #699cff);
+  background: color-mix(in srgb, var(--color-primary, #699cff) 9%, transparent);
+}
+
+[data-mode="light"] .skill-domain-btn {
+  border-color: rgba(0, 0, 0, 0.08);
+}
+[data-mode="light"] .skill-domain-btn.is-active {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 9%, rgba(255, 255, 255, 0.94));
+  box-shadow: 0 8px 24px -8px var(--theme-accent-glow);
+}
+[data-mode="light"] .skill-chip {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.03);
+  color: var(--color-on-surface);
+}
+[data-mode="light"] .skill-chip.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+
 
