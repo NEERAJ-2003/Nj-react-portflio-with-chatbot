@@ -29,46 +29,103 @@ const SKILL_KNOWN = [
     percent: "90%",
     aliases: ["python", "django", "python django", "python developer", "python programming",
       "python language", "backend framework", "web framework", "django framework",
-      "python backend", "python web dev", "python web development"],
-    extra: "His primary backend skill — used to build dynamic, scalable web applications."
+      "python backend", "python web dev", "python web development", "django orm", "drf",
+      "django rest framework", "mvt", "mvt architecture"],
+    extra: "His primary backend language and framework — used across dynamic, scalable web applications and biometric attendance APIs at ZKTeco India."
   },
   {
     name: "FastAPI",
     percent: "85%",
-    aliases: ["fastapi", "fast api", "fast-api", "fastapi framework", "asgi", "async python", "async api"],
-    extra: "High-performance async Python framework used for microservices, REST APIs, and automated OpenAPI documentation."
+    aliases: ["fastapi", "fast api", "fast-api", "fastapi framework", "asgi", "async python",
+      "async api", "sqlalchemy", "pydantic", "async/await", "dependency injection", "middleware"],
+    extra: "High-performance async Python framework used with SQLAlchemy, Pydantic, dependency injection, and middleware in ZKTeco India's Org Platform and Sentinel."
   },
   {
     name: "REST API",
     percent: "85%",
     aliases: ["restapi", "rest api", "restful", "rest apis", "api development", "api design",
-      "api integration", "web api", "apis", "restful api", "restful apis", "building apis"],
-    extra: "Used for designing and integrating APIs into Django and FastAPI applications."
+      "api integration", "web api", "apis", "restful api", "restful apis", "building apis",
+      "serializers", "viewsets", "routers", "mixins", "pagination", "filtering",
+      "third-party api", "json", "axios", "fetch api"],
+    extra: "Used for designing and integrating RESTful APIs in FastAPI and Django REST Framework, including serializers, ViewSets, pagination, filtering, and Swagger/OpenAPI."
   },
   {
     name: "SQL & PostgreSQL",
     percent: "85%",
-    aliases: ["sql", "postgresql", "postgres", "database", "databases", "db",
+    aliases: ["sql", "postgresql", "postgres", "database", "databases", "db", "neon db",
       "database design", "database management", "sql query", "sql queries", "joins",
-      "database skill", "db skill", "relational database", "data modeling", "schema design"],
-    extra: "Covers datatypes, joins, complex queries, and pseudo columns."
+      "database skill", "db skill", "relational database", "data modeling", "schema design",
+      "oracle", "sql*plus", "sql server", "query optimization", "indexing", "aggregations"],
+    extra: "Covers PostgreSQL, Oracle SQL*Plus, SQL Server, joins, aggregations, indexing, model relationships, and query optimization."
   },
   {
     name: "Frontend (HTML, CSS, JS)",
     percent: "80%",
-    aliases: ["frontend", "front-end", "front end", "html", "css", "javascript", "js",
-      "html css js", "ui development", "web design", "client side", "webpage design",
-      "responsive design", "ui skill", "web pages"],
-    extra: "Focused on responsive, pixel-perfect UIs."
+    aliases: ["frontend", "front-end", "front end", "html", "html5", "css", "css3",
+      "javascript", "js", "es6", "html css js", "ui development", "web design",
+      "client side", "webpage design", "responsive design", "ui skill", "web pages",
+      "dom manipulation", "django templates"],
+    extra: "Focused on responsive, pixel-perfect UIs with HTML5, CSS3, ES6+ JavaScript, DOM manipulation, and Django Templates."
   },
   {
-    name: "AI / ML",
+    name: "React.js",
+    percent: null,
+    aliases: ["react", "react.js", "reactjs", "react js", "vite", "react dashboard"],
+    extra: "He builds interactive React dashboards — including ZKTeco India's AI-Powered Organization Platform, Sentinel's live approval queue and verification lab, Traceo's analytics UI, and this portfolio."
+  },
+  {
+    name: "Docker & Docker Compose",
+    percent: null,
+    aliases: ["docker", "docker compose", "docker-compose", "container", "containers",
+      "containerization", "dockerfile"],
+    extra: "He uses Docker and Docker Compose to containerize backend services for ZKTeco India's Organization Management Platform and the Sentinel AI governance system."
+  },
+  {
+    name: "AWS S3 & Cloud Deployment",
+    percent: null,
+    aliases: ["aws", "aws s3", "s3", "amazon web services", "amazon s3", "vercel",
+      "cloud storage", "object storage"],
+    extra: "At ZKTeco India, he implemented secure file upload, storage, and retrieval using AWS S3 synced with PostgreSQL metadata via SQLAlchemy, and he deploys frontend apps on Vercel."
+  },
+  {
+    name: "Authentication, JWT, RBAC & Security",
+    percent: null,
+    aliases: ["jwt", "json web token", "rbac", "role based access", "role-based",
+      "authentication", "authorization", "permissions", "security", "sha-256",
+      "sha256", "hash chain", "cryptography", "ed25519"],
+    extra: "He builds production API security using JWT authentication, role-based access control (RBAC), granular permissions, and tamper-evident SHA-256 hash chains in Sentinel."
+  },
+  {
+    name: "Git, GitHub & Linux",
+    percent: null,
+    aliases: ["git", "github", "version control", "sourcetree", "linux", "linux basics", "vmware"],
+    extra: "He uses Git, GitHub, SourceTree, and Linux basics daily across team projects at ZKTeco India, hackathon builds, and open-source repositories."
+  },
+  {
+    name: "AI, RAG, Agent Governance & ML",
     percent: null,
     aliases: ["ai", "ml", "ai/ml", "machine learning", "artificial intelligence",
       "data analysis", "data science", "cnn", "convolutional neural network",
-      "neural network", "genetic algorithm", "model training", "deep learning basics",
-      "predictive model", "image classification"],
-    extra: "Applied hands-on in the Brain Tumor Detection project — CNNs for feature extraction and Genetic Algorithms for optimization — rather than as a rated bar on the page, but it's a skill he actively uses."
+      "neural network", "genetic algorithm", "model training", "deep learning",
+      "deep learning basics", "predictive model", "image classification", "image processing",
+      "rag", "retrieval augmented generation", "retrieval-augmented generation",
+      "ai chat", "natural language", "natural-language", "agent governance", "opencv", "pytorch"],
+    extra: "He applies AI/ML in both enterprise and research systems — natural-language AI Chat and RAG over org data at ZKTeco India, AI Agent Governance in Sentinel (IBM Bob), and Deep Learning + Genetic Algorithms in Brain Tumor Detection."
+  },
+  {
+    name: "C Programming",
+    percent: null,
+    aliases: ["c programming", "c language"],
+    extra: "It's part of his foundational programming languages alongside Python, SQL, JavaScript, HTML5, and CSS3."
+  },
+  {
+    name: "Developer Tools & Core Engineering",
+    percent: null,
+    aliases: ["vs code", "vscode", "pycharm", "postman", "pgadmin", "pgadmin 4", "dbeaver",
+      "jira", "cursor", "antigravity", "ibm bob", "oop", "crud", "crud operations",
+      "debugging", "functional testing", "notification system", "notification systems",
+      "biometric", "biometric device", "biometric integration", "exception handling", "file handling"],
+    extra: "He works daily with VS Code, PyCharm, Postman, Swagger, pgAdmin 4, DBeaver, Jira, Cursor, Antigravity, and IBM Bob, applying OOP, CRUD, debugging, functional testing, and biometric device integration."
   },
   {
     name: "DSA / LeetCode",
@@ -81,19 +138,18 @@ const SKILL_KNOWN = [
 
 // Skills NOT on this portfolio, so Freya never invents a percentage.
 const SKILL_UNKNOWN = [
-  "java", "c++", "cpp", "c programming", "c language", "c#", "golang", "go lang",
-  "react", "react.js", "reactjs", "angular", "vue", "vue.js", "next.js", "nextjs",
+  "java", "c++", "cpp", "c#", "golang", "go lang",
+  "angular", "vue", "vue.js", "next.js", "nextjs",
   "node", "node.js", "nodejs", "express.js", "expressjs",
-  "aws", "amazon web services", "azure", "gcp", "google cloud", "cloud computing",
-  "docker", "kubernetes", "k8s", "devops", "ci/cd", "jenkins", "terraform",
+  "azure", "gcp", "google cloud",
+  "kubernetes", "k8s", "ci/cd", "jenkins", "terraform",
   "php", "laravel", "ruby", "ruby on rails", "rails",
   "swift", "kotlin", "flutter", "react native", "android development", "ios development",
-  "mongodb", "nosql", "firebase", "redis", "kafka", "graphql", "microservices",
-  "tensorflow", "pytorch", "deep learning", "nlp", "natural language processing",
+  "mongodb", "nosql", "firebase", "redis", "kafka", "graphql",
+  "tensorflow", "nlp", "natural language processing",
   "blockchain", "solidity", "web3", "cybersecurity", "ethical hacking", "penetration testing",
-  "selenium", "automation testing", "unit testing", "qa testing",
-  "linux administration", "shell scripting", "bash scripting", "git", "github actions",
-  "scrum", "agile methodology", "power bi", "tableau", "excel automation",
+  "selenium", "automation testing", "qa testing",
+  "github actions", "scrum", "agile methodology", "power bi", "tableau", "excel automation",
   "unity", "game development", "embedded systems", "iot"
 ];
 
@@ -116,9 +172,10 @@ function bestUnknownSkillMatch(q) {
   return { keyword: best, score: bestScore };
 }
 
-const SKILL_INTENT_WORDS = ["know", "skill", "skills", "experience", "worked with", "used",
-  "familiar", "expert", "proficient", "good at", "does he", "do you", "can he",
-  "can you", "have you", "has he"];
+const SKILL_INTENT_WORDS = ["know", "knows", "skill", "skills", "experience", "worked",
+  "worked with", "worked on", "work with", "used", "use", "using", "familiar", "expert",
+  "proficient", "good at", "does he", "did he", "is he", "do you", "are you", "can he",
+  "can you", "have you", "has he", "knowledge", "about"];
 
 const SKILLS_LIST_KEYWORDS = ["skill", "skills", "skillls", "skillset", "skill set", "tech stack",
   "technology", "technologies", "language", "languages", "framework", "frameworks",
@@ -147,7 +204,7 @@ function skillsAnswer(question) {
   }
 
   if (listScore > 0) {
-    return "Python – 90%, FastAPI / Django – 85%, REST APIs – 85%, SQL & PostgreSQL – 85%, Frontend (HTML/CSS/JS) – 80%. He also applies AI/ML for medical data analysis (e.g. CNNs + Genetic Algorithms in his Brain Tumor Detection project) and has solved 130+ DSA problems on LeetCode. Ask me about any of these for more detail!";
+    return "Python – 90%, FastAPI / Django – 85%, REST APIs – 85%, SQL & PostgreSQL – 85%, Frontend (HTML/CSS/JS) – 80%. He also works with React.js, Docker, AWS S3, JWT/RBAC, Git, AI Chat/RAG, Deep Learning + Genetic Algorithms, and has solved 160+ DSA problems on LeetCode. Ask me about any of these for more detail!";
   }
   return null;
 }
@@ -465,8 +522,9 @@ function smalltalkMatch(q) {
 // pronouns, since those appear in almost any sentence.
 const PORTFOLIO_SCOPE = [
   "neeraj", "resume", "cv", "portfolio", "hire", "hiring", "available",
-  "django", "python", "api", "sql", "database", "backend", "frontend",
-  "fastapi", "docker", "machine learning", "skill", "skills",
+  "django", "python", "api", "sql", "postgresql", "postgres", "database",
+  "backend", "frontend", "react", "fastapi", "docker", "aws", "s3", "git",
+  "jwt", "rbac", "rag", "vercel", "linux", "machine learning", "skill", "skills",
   "project", "projects", "contact", "connect", "email", "mail",
   "phone", "number", "github", "linkedin", "college", "university",
   "cgpa", "work", "job", "company", "experience", "leetcode", "freya",
