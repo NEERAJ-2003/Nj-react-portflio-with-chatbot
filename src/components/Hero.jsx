@@ -22,13 +22,32 @@ export default function Hero({ onOpenResume }) {
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
-    const colors = [
-      [105, 156, 255],
-      [156, 72, 234],
-      [179, 204, 191],
-      [72, 180, 210],
-      [220, 130, 255],
-    ];
+    const THEME_PALETTES = {
+      cobalt: [
+        [105, 156, 255],
+        [156, 72, 234],
+        [72, 180, 210],
+        [220, 130, 255],
+      ],
+      emerald: [
+        [0, 245, 160],
+        [0, 229, 255],
+        [16, 185, 129],
+        [52, 211, 153],
+      ],
+      violet: [
+        [191, 90, 242],
+        [255, 82, 154],
+        [147, 51, 234],
+        [232, 121, 249],
+      ],
+      amber: [
+        [255, 176, 32],
+        [255, 107, 53],
+        [245, 158, 11],
+        [251, 191, 36],
+      ],
+    };
 
     const particles = Array.from({ length: 42 }, () => ({
       x: Math.random(),
@@ -44,6 +63,8 @@ export default function Hero({ onOpenResume }) {
     }
 
     function drawCanvas() {
+      const activeTheme = document.documentElement.getAttribute("data-theme") || "cobalt";
+      const colors = THEME_PALETTES[activeTheme] || THEME_PALETTES.cobalt;
       const W = canvas.width,
         H = canvas.height;
       ctx.clearRect(0, 0, W, H);
@@ -168,7 +189,7 @@ export default function Hero({ onOpenResume }) {
           style={{ fontSize: "clamp(1.75rem, 8.2vw, 8.5rem)" }}
         >
           NEERAJ
-          <span className="text-transparent bg-clip-text bg-gradient-to-br from-primary via-primary-dim to-tertiary inline-block filter drop-shadow-[0_0_30px_rgba(105,156,255,0.4)]">
+          <span className="text-transparent bg-clip-text bg-gradient-to-br from-primary via-primary-dim to-tertiary inline-block filter drop-shadow-[0_0_30px_var(--theme-accent-glow)]">
             &nbsp;KR
           </span>
         </h1>

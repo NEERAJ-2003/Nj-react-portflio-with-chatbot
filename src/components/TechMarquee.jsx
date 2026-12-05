@@ -5,18 +5,21 @@ const STACK = [
   "REST APIs",
   "PostgreSQL",
   "Docker",
+  "AWS S3",
   "SQL",
-  "HTML",
-  "CSS",
+  "HTML5",
+  "CSS3",
   "JavaScript",
   "React",
+  "JWT & RBAC",
   "Git",
   "Linux",
   "AI / ML",
 ];
 
 export default function TechMarquee() {
-  const loop = [...STACK, ...STACK];
+  // 4 copies total (two identical 2x halves) keeps the loop seamless with zero gap on ultra-wide screens
+  const loop = [...STACK, ...STACK, ...STACK, ...STACK];
   return (
     <div className="marquee-wrap" aria-hidden="true">
       <div className="marquee-fade" />
