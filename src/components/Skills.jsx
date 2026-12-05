@@ -57,7 +57,7 @@ function BenchmarkBar({ item, delay, isActive, onSelect, className = "" }) {
 function DomainCard({ domain, isActive, onSelect }) {
   return (
     <div
-      className={`glass-card skill-domain-btn rounded-2xl h-full ${isActive ? "is-active" : ""
+      className={`glass-card skill-domain-btn rounded-2xl h-full min-w-0 ${isActive ? "is-active" : ""
         }`}
     >
       <button
@@ -105,7 +105,7 @@ function EvidenceBox({ skill, domainTitle, onStep, canStep }) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span className="text-sm sm:text-base font-headline font-bold text-on-surface">
+          <span className="text-sm sm:text-base font-headline font-bold text-on-surface break-words max-w-full">
             {skill.name}
           </span>
           <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30">
@@ -354,7 +354,7 @@ export default function Skills() {
                           setActiveDomainId(skill.domainId);
                           setSelectedSkillName(skill.name);
                         }}
-                        className={`skill-chip px-3 py-1.5 rounded-xl text-xs sm:text-sm font-label inline-flex items-center gap-2 cursor-pointer ${selected ? "is-active" : ""
+                        className={`skill-chip px-3 py-1.5 rounded-xl text-xs sm:text-sm font-label inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 max-w-full text-left cursor-pointer ${selected ? "is-active" : ""
                           }`}
                       >
                         <span>{skill.name}</span>
@@ -382,7 +382,7 @@ export default function Skills() {
         ) : (
           <div className="grid lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
             {/* Left: 8 Interactive Domain Cards (2x4 grid) */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-3.5 items-stretch">
+            <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-3.5 items-stretch min-w-0">
               {SKILL_DOMAINS.map((domain) => (
                 <DomainCard
                   key={domain.id}
@@ -394,12 +394,12 @@ export default function Skills() {
             </div>
 
             {/* Right: Interactive Skill Inspector */}
-            <div className="lg:col-span-7 flex">
-              <div className="glass-card rounded-3xl p-5 sm:p-7 w-full flex flex-col justify-between border border-outline-variant/30 min-w-0">
+            <div className="lg:col-span-7 flex min-w-0">
+              <div className="glass-card rounded-3xl p-4 sm:p-7 w-full flex flex-col justify-between border border-outline-variant/30 min-w-0">
                 <div>
                   {/* Inspector Header */}
                   <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
                       <div className="w-11 h-11 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center shrink-0">
                         <span className="material-symbols-outlined text-primary text-2xl">
                           {activeDomain.icon}
@@ -458,7 +458,7 @@ export default function Skills() {
                           type="button"
                           onClick={() => setSelectedSkillName(skill.name)}
                           aria-pressed={isSelected}
-                          className={`skill-chip px-3 py-1.5 rounded-xl text-xs sm:text-sm font-label cursor-pointer ${isSelected ? "is-active" : ""
+                          className={`skill-chip px-3 py-1.5 rounded-xl text-xs sm:text-sm font-label max-w-full text-left cursor-pointer ${isSelected ? "is-active" : ""
                             }`}
                         >
                           {skill.name}
