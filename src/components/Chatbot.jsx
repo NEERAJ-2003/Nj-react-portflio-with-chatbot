@@ -1,7 +1,187 @@
 import { useEffect, useRef, useState } from "react";
-import { findAnswer, getGreeting, isClearChatCommand } from "../chatbot/chatbotEngine";
+import { analyzeQuestion, getGreeting, isClearChatCommand } from "../chatbot/chatbotEngine";
 import VoiceVisualizer from "./VoiceVisualizer";
 import { triggerVaporize } from "../utils/vaporizeAnimation";
+
+const CHAT_STORAGE_KEY = "freya-chat-messages";
+
+function loadSavedMessages() {
+  try {
+    const raw = sessionStorage.getItem(CHAT_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((m) => m && (m.sender === "user" || m.sender === "bot") && typeof m.text === "string" && m.text.trim().length > 0 && !m.confirmClear)
+      .map((m) => ({ ...m, isStreaming: false }));
+  } catch {
+    return [];
+  }
+}
+
+function RichMessageCard({ card, onUiAction }) {
+  if (!card) return null;
+
+  if (card.type === "project") {
+    return (
+      <div className="freya-rich-card">
+        <div className="flex items-start justify-between gap-2 mb-1.5">
+          <div className="min-w-0">
+            <div className="text-xs font-headline font-bold text-on-surface truncate">
+              {card.title}
+            </div>
+            <div className="text-[11px] text-on-surface-variant truncate">{card.subtitle}</div>
+          </div>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 shrink-0">
+            {card.badge}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-1 mb-2">
+          {card.metrics.map((metric) => (
+            <span
+              key={metric}
+              className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface"
+            >
+              {metric}
+            </span>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-outline-variant/25">
+          <div className="flex flex-wrap gap-1 min-w-0">
+            {card.tech.slice(0, 4).map((t) => (
+              <span key={t} className="text-[10px] text-on-surface-variant font-mono">
+                {t}
+              </span>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {card.repo && (
+              <a
+                href={card.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10.5px] font-medium text-on-surface-variant hover:text-primary"
+              >
+                GitHub
+              </a>
+            )}
+            {card.liveUrl && (
+              <a
+                href={card.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10.5px] font-medium text-on-surface-variant hover:text-primary"
+              >
+                Live
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => onUiAction({ event: "open-project-modal", detail: { id: card.id }, closeChat: true })}
+              className="text-[10.5px] font-semibold text-primary hover:underline cursor-pointer"
+            >
+              Details →
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "skill") {
+    return (
+      <div className="freya-rich-card">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <div className="min-w-0">
+            <div className="text-xs font-headline font-bold text-on-surface truncate">
+              {card.title}
+            </div>
+            <div className="text-[10.5px] text-on-surface-variant">{card.domain}</div>
+          </div>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 shrink-0">
+            {card.badge}
+          </span>
+        </div>
+        {card.usedIn.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-2">
+            {card.usedIn.slice(0, 3).map((u) => (
+              <span
+                key={u}
+                className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant"
+              >
+                {u}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="flex justify-end pt-1 border-t border-outline-variant/25">
+          <button
+            type="button"
+            onClick={() =>
+              onUiAction({
+                event: "filter-skills",
+                detail: { domainId: card.domainId, skillName: card.filterQuery },
+                closeChat: false,
+              })
+            }
+            className="text-[10.5px] font-semibold text-primary hover:underline cursor-pointer"
+          >
+            View in Technical Arsenal →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "role-fit") {
+    return (
+      <div className="freya-rich-card">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="text-xs font-headline font-bold text-on-surface truncate">
+            {card.title}
+          </span>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 shrink-0">
+            {card.verdict}
+          </span>
+        </div>
+        {card.matched?.length > 0 && (
+          <div className="mb-1.5">
+            <div className="text-[10px] text-on-surface-variant mb-1">Matched Stack:</div>
+            <div className="flex flex-wrap gap-1">
+              {card.matched.map((item) => (
+                <span
+                  key={item}
+                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary/12 text-primary border border-primary/25"
+                >
+                  ✓ {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+        {card.missing?.length > 0 && (
+          <div className="mt-1.5">
+            <div className="text-[10px] text-on-surface-variant mb-1">Not Listed:</div>
+            <div className="flex flex-wrap gap-1">
+              {card.missing.map((item) => (
+                <span
+                  key={item}
+                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return null;
+}
 
 // ── AI Thinking Sparkle Cluster (matches 3-star reference design) ──────────────
 function AiThinkingSparkle() {
@@ -138,7 +318,7 @@ function renderMessageContent(text, isStreaming = false) {
 
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(() => loadSavedMessages());
   const [isVaporizing, setIsVaporizing] = useState(false);
   const [skipGreetingAnim, setSkipGreetingAnim] = useState(false);
   const [input, setInput] = useState("");
@@ -170,7 +350,7 @@ export default function Chatbot() {
   }, []);
 
   const messagesRef = useRef(null);
-  const idRef = useRef(0);
+  const idRef = useRef(messages.reduce((max, m) => Math.max(max, Number(m.id) || 0), 0));
   const recognitionRef = useRef(null);
   const timerRef = useRef(null);
   const isRecordingRef = useRef(false);
@@ -449,6 +629,18 @@ export default function Chatbot() {
     if (messagesRef.current) {
       messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
     }
+    try {
+      const completed = messages
+        .filter((m) => (m.sender === "user" || m.sender === "bot") && !m.isStreaming && m.text.trim().length > 0 && !m.confirmClear)
+        .map((m) => ({ ...m, isStreaming: false }));
+      if (completed.length > 0) {
+        sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(completed));
+      } else if (messages.length === 0) {
+        sessionStorage.removeItem(CHAT_STORAGE_KEY);
+      }
+    } catch {
+      // ignore storage quota errors
+    }
   }, [messages]);
 
   const greetedRef = useRef(false);
@@ -503,7 +695,9 @@ export default function Chatbot() {
     if (activeBotMsgIdRef.current) {
       const unfinishedId = activeBotMsgIdRef.current;
       setMessages((prev) =>
-        prev.filter((m) => m.id !== unfinishedId || (m.sender === "bot" && m.text.trim().length > 0))
+        prev
+          .filter((m) => m.id !== unfinishedId || (m.sender === "bot" && m.text.trim().length > 0))
+          .map((m) => (m.id === unfinishedId ? { ...m, isStreaming: false } : m))
       );
       activeBotMsgIdRef.current = null;
     }
@@ -579,6 +773,11 @@ export default function Chatbot() {
     if (isRecordingRef.current) {
       cancelVoiceRecording(false);
     }
+    try {
+      sessionStorage.removeItem(CHAT_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
 
     const container = messagesRef.current;
     if (!container || messages.length === 0) {
@@ -648,6 +847,18 @@ export default function Chatbot() {
     }
   }
 
+  function executeUiAction(uiAction) {
+    if (!uiAction) return;
+    if (uiAction.event) {
+      window.dispatchEvent(new CustomEvent(uiAction.event, { detail: uiAction.detail }));
+    } else if (uiAction.href) {
+      document.querySelector(uiAction.href)?.scrollIntoView({ behavior: "smooth" });
+    }
+    if (uiAction.closeChat || uiAction.keepChatOpen === false) {
+      setOpen(false);
+    }
+  }
+
   function handleSend(textToSend) {
     if (isVaporizing) return;
     const text = (textToSend || input).trim();
@@ -659,21 +870,6 @@ export default function Chatbot() {
 
     addMessage(text, "user");
     setInput("");
-
-    // Determine action trigger
-    let action = null;
-    const lower = text.toLowerCase();
-    if (lower.includes("resume") || lower.includes("cv")) {
-      action = { label: "📄 Preview PDF Resume", event: "open-resume-modal" };
-    } else if (lower.includes("architecture") || lower.includes("pipeline") || lower.includes("clahe") || lower.includes("genetic")) {
-      action = { label: "🧬 Explore Architecture", event: "open-arch-modal" };
-    } else if (lower.includes("api playground") || lower.includes("rest api") || lower.includes("console") || lower.includes("swagger")) {
-      action = { label: "⚡ Open REST API Console", href: "#api-playground" };
-    } else if (lower.includes("contact") || lower.includes("hire") || lower.includes("email") || lower.includes("message")) {
-      action = { label: "📬 Go to Contact Form", href: "#contact" };
-    } else if (lower.includes("project") || lower.includes("tumor") || lower.includes("balance") || lower.includes("work")) {
-      action = { label: "🚀 View Featured Projects", href: "#projects" };
-    }
 
     // Check for explicit chat-clear / new-session command before KB lookup
     const isClearCmd = isClearChatCommand(text);
@@ -696,21 +892,51 @@ export default function Chatbot() {
         );
         return;
       }
-      const answer = findAnswer(text);
+
+      const uiContext = {
+        mode: document.documentElement.getAttribute("data-mode") || "dark",
+        theme: document.documentElement.getAttribute("data-theme") || "cobalt",
+      };
+      const analysis = analyzeQuestion(text, uiContext);
+      let action = analysis.action || null;
+
+      if (!action && !analysis.richCard && !analysis.uiCommand) {
+        const lower = text.toLowerCase();
+        if (lower.includes("resume") || lower.includes("cv")) {
+          action = { label: "📄 Preview PDF Resume", event: "open-resume-modal" };
+        } else if (lower.includes("architecture") || lower.includes("pipeline") || lower.includes("clahe") || lower.includes("genetic")) {
+          action = { label: "🧬 Explore Architecture", event: "open-arch-modal" };
+        } else if (lower.includes("api playground") || lower.includes("rest api") || lower.includes("console") || lower.includes("swagger")) {
+          action = { label: "⚡ Open REST API Console", href: "#api-playground" };
+        } else if (lower.includes("contact") || lower.includes("hire") || lower.includes("email") || lower.includes("message")) {
+          action = { label: "📬 Go to Contact Form", href: "#contact" };
+        } else if (lower.includes("project") || lower.includes("tumor") || lower.includes("balance") || lower.includes("work")) {
+          action = { label: "🚀 View Featured Projects", href: "#projects" };
+        }
+      }
+
+      if (analysis.uiCommand) {
+        executeUiAction(analysis.uiCommand);
+      }
+
       updateMessage(id, "", "bot");
-      typeOutMessage(id, answer, 95, action);
+      typeOutMessage(id, analysis.text, 95, action, {
+        richCard: analysis.richCard || null,
+      });
     }, thinkDelay);
   }
 
   function handleActionClick(action) {
     if (action.event) {
-      window.dispatchEvent(new CustomEvent(action.event));
+      window.dispatchEvent(new CustomEvent(action.event, { detail: action.detail }));
       setOpen(false);
     } else if (action.href) {
       document.querySelector(action.href)?.scrollIntoView({ behavior: "smooth" });
       setOpen(false);
     }
   }
+
+  const isGenerating = messages.some((m) => m.sender === "typing" || m.isStreaming);
 
   const sparkles = [
     { top: "5%", left: "50%", sx: "-22px", sy: "-14px", delay: "0s" },
@@ -917,6 +1143,7 @@ export default function Chatbot() {
             )}
             {messages.map((m) => {
               const isUser = m.sender === "user";
+              const isFinishedBot = m.sender === "bot" && !m.isStreaming && m.text.trim().length > 0;
               return (
                 <div
                   key={m.id}
@@ -935,6 +1162,11 @@ export default function Chatbot() {
                       renderMessageContent(m.text, Boolean(m.isStreaming))
                     )}
                   </div>
+
+                  {/* Rich Inline Card (Project / Skill / Role-Fit) */}
+                  {isFinishedBot && m.richCard && (
+                    <RichMessageCard card={m.richCard} onUiAction={executeUiAction} />
+                  )}
 
                   {/* Responsive Clear-Chat / New-Session Confirmation */}
                   {m.confirmClear && m.sender === "bot" && (
@@ -960,7 +1192,7 @@ export default function Chatbot() {
                   )}
 
                   {/* Action Button inside Chat */}
-                  {m.action && m.sender === "bot" && (
+                  {isFinishedBot && m.action && (
                     <div className="flex justify-start pl-1 pt-1">
                       <button
                         onClick={() => handleActionClick(m.action)}
@@ -1003,11 +1235,13 @@ export default function Chatbot() {
             <button
               type="button"
               id="chat-send-btn"
-              aria-label="Send message"
-              disabled={!input.trim()}
-              onClick={() => handleSend()}
+              className={isGenerating ? "is-stop" : ""}
+              aria-label={isGenerating ? "Stop generating" : "Send message"}
+              title={isGenerating ? "Stop generating" : "Send message"}
+              disabled={!isGenerating && !input.trim()}
+              onClick={() => (isGenerating ? cancelActiveGeneration() : handleSend())}
             >
-              <span className="material-symbols-outlined">send</span>
+              <span className="material-symbols-outlined">{isGenerating ? "stop" : "send"}</span>
             </button>
           </div>
         </div>

@@ -6,7 +6,7 @@ import TechMarquee from "./components/TechMarquee";
 import About from "./components/About";
 import Experience from "./components/Experience";
 import Skills from "./components/Skills";
-import Projects from "./components/Projects";
+import Projects, { PROJECTS_DATA } from "./components/Projects";
 import ApiPlayground from "./components/ApiPlayground";
 import DeveloperMetrics from "./components/DeveloperMetrics";
 import Contact from "./components/Contact";
@@ -60,6 +60,7 @@ export default function App() {
   }, [splashDone]);
 
   function applyMode(newMode, originEvent = null) {
+    if (newMode === mode && originEvent !== false) return;
     const update = () => {
       setMode(newMode);
       localStorage.setItem("portfolio-mode", newMode);
@@ -124,6 +125,11 @@ export default function App() {
     function handleOpenResume() {
       setResumeOpen(true);
     }
+    function handleOpenProject(e) {
+      const id = e?.detail?.id;
+      const match = PROJECTS_DATA.find((p) => p.id === id);
+      if (match) setSelectedProject(match);
+    }
     function handleSetThemeCobalt() {
       applyTheme("cobalt");
     }
@@ -147,6 +153,7 @@ export default function App() {
     }
 
     window.addEventListener("open-resume-modal", handleOpenResume);
+    window.addEventListener("open-project-modal", handleOpenProject);
     window.addEventListener("set-theme-cobalt", handleSetThemeCobalt);
     window.addEventListener("set-theme-emerald", handleSetThemeEmerald);
     window.addEventListener("set-theme-violet", handleSetThemeViolet);
@@ -157,6 +164,7 @@ export default function App() {
 
     return () => {
       window.removeEventListener("open-resume-modal", handleOpenResume);
+      window.removeEventListener("open-project-modal", handleOpenProject);
       window.removeEventListener("set-theme-cobalt", handleSetThemeCobalt);
       window.removeEventListener("set-theme-emerald", handleSetThemeEmerald);
       window.removeEventListener("set-theme-violet", handleSetThemeViolet);
@@ -165,7 +173,7 @@ export default function App() {
       window.removeEventListener("set-mode-dark", handleSetModeDark);
       window.removeEventListener("set-mode-light", handleSetModeLight);
     };
-  }, [mode]);
+  }, [mode, theme]);
 
   return (
     <>

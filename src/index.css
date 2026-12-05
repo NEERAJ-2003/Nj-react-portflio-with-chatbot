@@ -3214,5 +3214,39 @@ body:has(.portfolio-modal-overlay) #chat-window {
   color: #ffffff;
 }
 
+/* ── Freya AI v2.1 Upgrades (Rich Cards & Stop Button) ── */
+.freya-rich-card {
+  width: 100%;
+  max-width: 92%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(34, 34, 38, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--font-chat-sans, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif);
+  animation: msg-in-bot 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#chat-send-btn.is-stop {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+}
+#chat-send-btn.is-stop .material-symbols-outlined {
+  color: var(--color-on-surface, #f5f5f7);
+}
+
+[data-mode="light"] .freya-rich-card {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+[data-mode="light"] #chat-send-btn.is-stop {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+[data-mode="light"] #chat-send-btn.is-stop .material-symbols-outlined {
+  color: #0f172a;
+}
+
 
 

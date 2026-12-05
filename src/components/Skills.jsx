@@ -175,6 +175,30 @@ export default function Skills() {
   const [subGroup, setSubGroup] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
+  useEffect(() => {
+    function onFilterSkills(e) {
+      const { query, domainId, skillName } = e?.detail || {};
+      if (domainId) {
+        const target = SKILL_DOMAINS.find((d) => d.id === domainId);
+        if (target) {
+          setActiveDomainId(domainId);
+          setSubGroup("All");
+          setSearchQuery("");
+          setSelectedSkillName(
+            skillName && target.skills.some((s) => s.name === skillName)
+              ? skillName
+              : target.skills[0].name
+          );
+        }
+      } else if (typeof query === "string") {
+        setSearchQuery(query);
+      }
+      document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
+    }
+    window.addEventListener("filter-skills", onFilterSkills);
+    return () => window.removeEventListener("filter-skills", onFilterSkills);
+  }, []);
+
   const activeDomain = useMemo(
     () => SKILL_DOMAINS.find((d) => d.id === activeDomainId) || SKILL_DOMAINS[0],
     [activeDomainId]
