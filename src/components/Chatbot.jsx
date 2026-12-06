@@ -1069,7 +1069,11 @@ export default function Chatbot() {
         </div>
 
         {/* Chat Main Content - Blurs seamlessly when voice recording is active */}
-        <div className={`chat-main-content ${isRecording ? "chat-content-blurred" : ""}`}>
+        <div
+          className={`chat-main-content ${isRecording ? "chat-content-blurred" : ""} ${
+            isIntroActive && !isIntroFading ? "opacity-0 pointer-events-none" : ""
+          }`}
+        >
           {/* Chat Header */}
           <div id="chat-header">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
