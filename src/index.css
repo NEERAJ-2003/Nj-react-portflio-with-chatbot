@@ -67,10 +67,16 @@
 
 html {
   scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(105, 156, 255, 0.45) transparent;
   max-width: 100%;
   overflow-x: hidden;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  #chat-messages,
+  .case-study-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-primary, #699cff) 50%, transparent) transparent;
+  }
 }
 html::-webkit-scrollbar { width: 10px; }
 html::-webkit-scrollbar-thumb {
@@ -691,7 +697,14 @@ body {
   justify-content: center;
 }
 #chat-messages::-webkit-scrollbar { width: 5px; }
-#chat-messages::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-primary, #699cff) 30%, transparent); border-radius: 4px; }
+#chat-messages::-webkit-scrollbar-track { background: transparent; }
+#chat-messages::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-primary, #699cff) 45%, transparent);
+  border-radius: 999px;
+}
+#chat-messages::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-primary, #699cff) 70%, transparent);
+}
 
 /* ── Freya Greeting Screen (Claude-style, shown when no messages) ── */
 .freya-greeting-screen {
@@ -2832,7 +2845,10 @@ body {
 }
 
 [data-mode="light"] #chat-messages::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 42%, transparent);
+}
+[data-mode="light"] #chat-messages::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-primary) 68%, transparent);
 }
 
 [data-mode="light"] .chat-msg.bot {
@@ -3071,11 +3087,6 @@ body {
 }
 
 @media (min-width: 1024px) {
-  .case-study-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(105, 156, 255, 0.4) transparent;
-  }
-
   .case-study-scroll::-webkit-scrollbar {
     width: 6px;
   }
@@ -3086,13 +3097,13 @@ body {
   }
 
   .case-study-scroll::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgba(105, 156, 255, 0.45) 0%, rgba(156, 72, 234, 0.45) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary, #699cff) 50%, transparent) 0%, color-mix(in srgb, var(--color-tertiary, #9c48ea) 50%, transparent) 100%);
     border-radius: 9999px;
     transition: background 0.25s ease;
   }
 
   .case-study-scroll::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, rgba(105, 156, 255, 0.75) 0%, rgba(156, 72, 234, 0.75) 100%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary, #699cff) 80%, transparent) 0%, color-mix(in srgb, var(--color-tertiary, #9c48ea) 80%, transparent) 100%);
   }
 }
 
@@ -3307,12 +3318,12 @@ body:has(.portfolio-modal-overlay) #chat-window {
 }
 
 #chat-send-btn.is-stop {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: none;
+  background: color-mix(in srgb, var(--color-primary, #699cff) 16%, transparent);
+  border: 1px solid var(--theme-accent-border, rgba(105, 156, 255, 0.4));
+  box-shadow: 0 2px 12px -2px var(--theme-accent-glow, rgba(105, 156, 255, 0.28));
 }
 #chat-send-btn.is-stop .material-symbols-outlined {
-  color: var(--color-on-surface, #f5f5f7);
+  color: var(--color-primary, #699cff);
 }
 
 [data-mode="light"] .freya-rich-card {
@@ -3320,11 +3331,12 @@ body:has(.portfolio-modal-overlay) #chat-window {
   border-color: rgba(15, 23, 42, 0.1);
 }
 [data-mode="light"] #chat-send-btn.is-stop {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+  background: color-mix(in srgb, var(--color-primary, #2563eb) 12%, #ffffff);
+  border-color: var(--theme-accent-border, rgba(37, 99, 235, 0.35));
+  box-shadow: 0 2px 10px -2px var(--theme-accent-glow, rgba(37, 99, 235, 0.2));
 }
 [data-mode="light"] #chat-send-btn.is-stop .material-symbols-outlined {
-  color: #0f172a;
+  color: var(--color-primary, #2563eb);
 }
 
 
