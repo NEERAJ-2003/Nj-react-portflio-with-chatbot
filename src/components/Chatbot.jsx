@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { analyzeQuestion, getGreeting, isClearChatCommand } from "../chatbot/chatbotEngine";
 import VoiceVisualizer from "./VoiceVisualizer";
 import { triggerVaporize } from "../utils/vaporizeAnimation";
@@ -334,6 +334,9 @@ export default function Chatbot() {
   const [isIntroFading, setIsIntroFading] = useState(false);
   const vaporizeCancelRef = useRef(null);
   const introTimerRef = useRef(null);
+  const chatWindowRef = useRef(null);
+  const flipFirstRectRef = useRef(null);
+  const expandAnimRef = useRef(null);
 
   useEffect(() => {
     // Reveal starting teaser callout 1.8s after initial page mount
@@ -425,13 +428,66 @@ export default function Chatbot() {
       if (e.key !== "Escape") return;
       if (isRecordingRef.current) {
         cancelVoiceRecording(true);
-      } else {
-        setIsExpanded(false);
+      } else if (isExpanded) {
+        toggleExpand(false);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [isExpanded, open, isVaporizing]);
+
+  function toggleExpand(nextState = null) {
+    if (isVaporizing) return;
+    const el = chatWindowRef.current;
+    if (el && open && window.innerWidth >= 641) {
+      const rect = el.getBoundingClientRect();
+      if (expandAnimRef.current) {
+        expandAnimRef.current.cancel();
+        expandAnimRef.current = null;
+      }
+      flipFirstRectRef.current = rect;
+    }
+    setIsExpanded((prev) => (typeof nextState === "boolean" ? nextState : !prev));
+  }
+
+  useLayoutEffect(() => {
+    const first = flipFirstRectRef.current;
+    flipFirstRectRef.current = null;
+    const el = chatWindowRef.current;
+    if (!first || !el || !open || window.innerWidth < 641) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    const last = el.getBoundingClientRect();
+    if (!last.width || !last.height) return;
+
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    const sx = first.width / last.width;
+    const sy = first.height / last.height;
+
+    el.style.transformOrigin = "top left";
+    const anim = el.animate(
+      [
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})` },
+        { transform: "translate3d(0, 0, 0) scale(1, 1)" },
+      ],
+      {
+        duration: 420,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        fill: "none",
+      }
+    );
+    expandAnimRef.current = anim;
+
+    const cleanup = () => {
+      el.style.transformOrigin = "";
+      if (expandAnimRef.current === anim) {
+        expandAnimRef.current = null;
+      }
+    };
+    anim.onfinish = cleanup;
+    anim.oncancel = cleanup;
+  }, [isExpanded, open]);
 
   function stopRecognitionEngine() {
     clearTimeout(restartTimeoutRef.current);
@@ -741,6 +797,8 @@ export default function Chatbot() {
   }
 
   function openChat() {
+    flipFirstRectRef.current = null;
+    setIsExpanded(false);
     setOpen(true);
     setShowTeaser(false);
     if (!greetedRef.current) {
@@ -838,8 +896,12 @@ export default function Chatbot() {
   }, []);
 
   function closeChat() {
+    flipFirstRectRef.current = null;
+    if (expandAnimRef.current) {
+      expandAnimRef.current.cancel();
+      expandAnimRef.current = null;
+    }
     setOpen(false);
-    setIsExpanded(false);
     cancelActiveGeneration();
     if (vaporizeCancelRef.current) {
       vaporizeCancelRef.current();
@@ -962,12 +1024,12 @@ export default function Chatbot() {
         />
       )}
 
-      {/* Laptop Blurred Backdrop (Expanded Mode Only) */}
-      {open && isExpanded && !isModalOpen && (
+      {/* Laptop Blurred Backdrop (kept mounted for smooth reverse fade) */}
+      {!isModalOpen && (
         <div
           id="chat-expand-backdrop"
-          className="fixed inset-0 hidden sm:block z-[999]"
-          onClick={() => !isVaporizing && setIsExpanded(false)}
+          className={`fixed inset-0 hidden sm:block z-[999] ${open && isExpanded ? "is-active" : ""}`}
+          onClick={() => !isVaporizing && toggleExpand(false)}
           aria-hidden="true"
         />
       )}
@@ -1039,6 +1101,7 @@ export default function Chatbot() {
       </div>
 
       <div
+        ref={chatWindowRef}
         id="chat-window"
         className={`${open ? "open" : ""} ${isExpanded ? "is-expanded" : ""}`.trim()}
         style={{ display: isModalOpen ? "none" : undefined }}
@@ -1148,7 +1211,7 @@ export default function Chatbot() {
                 aria-label={isExpanded ? "Restore compact chat size" : "Expand chat window"}
                 title={isExpanded ? "Compact view (Esc)" : "Expand view"}
                 disabled={isVaporizing}
-                onClick={() => setIsExpanded((prev) => !prev)}
+                onClick={() => toggleExpand()}
                 className={`hidden sm:flex w-7 h-7 items-center justify-center transition-colors rounded-lg hover:bg-surface-container cursor-pointer disabled:opacity-40 ${
                   isExpanded ? "text-primary bg-primary/15" : "text-on-surface-variant hover:text-primary"
                 }`}
