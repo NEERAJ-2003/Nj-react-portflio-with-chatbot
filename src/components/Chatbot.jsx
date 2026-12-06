@@ -318,6 +318,7 @@ function renderMessageContent(text, isStreaming = false) {
 
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState(() => loadSavedMessages());
   const [isVaporizing, setIsVaporizing] = useState(false);
   const [skipGreetingAnim, setSkipGreetingAnim] = useState(false);
@@ -418,11 +419,14 @@ export default function Chatbot() {
     }
   }, [recordedTranscript, interimSpeech]);
 
-  // Cancel voice recording on Escape key
+  // Cancel voice recording or collapse expanded laptop view on Escape key
   useEffect(() => {
     function handleKeyDown(e) {
-      if (e.key === "Escape" && isRecordingRef.current) {
+      if (e.key !== "Escape") return;
+      if (isRecordingRef.current) {
         cancelVoiceRecording(true);
+      } else {
+        setIsExpanded(false);
       }
     }
     window.addEventListener("keydown", handleKeyDown);
@@ -835,6 +839,7 @@ export default function Chatbot() {
 
   function closeChat() {
     setOpen(false);
+    setIsExpanded(false);
     cancelActiveGeneration();
     if (vaporizeCancelRef.current) {
       vaporizeCancelRef.current();
@@ -957,6 +962,16 @@ export default function Chatbot() {
         />
       )}
 
+      {/* Laptop Blurred Backdrop (Expanded Mode Only) */}
+      {open && isExpanded && !isModalOpen && (
+        <div
+          id="chat-expand-backdrop"
+          className="fixed inset-0 hidden sm:block z-[999]"
+          onClick={() => !isVaporizing && setIsExpanded(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <div
         id="chat-toggle-wrap"
         className={open ? "chat-toggle-open" : ""}
@@ -1025,7 +1040,7 @@ export default function Chatbot() {
 
       <div
         id="chat-window"
-        className={open ? "open" : ""}
+        className={`${open ? "open" : ""} ${isExpanded ? "is-expanded" : ""}`.trim()}
         style={{ display: isModalOpen ? "none" : undefined }}
       >
         {/* Splash Logo Starting Animation that smoothly changes to chat */}
@@ -1125,6 +1140,21 @@ export default function Chatbot() {
               >
                 <span className={`material-symbols-outlined text-[18px] transition-transform duration-500 ${isVaporizing ? "rotate-[-45deg] scale-110 text-primary" : ""}`}>
                   delete_sweep
+                </span>
+              </button>
+              <button
+                type="button"
+                id="chat-expand-btn"
+                aria-label={isExpanded ? "Restore compact chat size" : "Expand chat window"}
+                title={isExpanded ? "Compact view (Esc)" : "Expand view"}
+                disabled={isVaporizing}
+                onClick={() => setIsExpanded((prev) => !prev)}
+                className={`hidden sm:flex w-7 h-7 items-center justify-center transition-colors rounded-lg hover:bg-surface-container cursor-pointer disabled:opacity-40 ${
+                  isExpanded ? "text-primary bg-primary/15" : "text-on-surface-variant hover:text-primary"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[17px]">
+                  {isExpanded ? "close_fullscreen" : "open_in_full"}
                 </span>
               </button>
               <button id="chat-close-btn" aria-label="Close chat" onClick={closeChat} style={{ marginLeft: 0 }}>
