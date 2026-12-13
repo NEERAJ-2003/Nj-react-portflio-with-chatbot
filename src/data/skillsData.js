@@ -489,7 +489,7 @@ export const SKILL_DOMAINS = [
 
       // Core Concepts
       { name: "OOP", group: "Core Concepts", level: "Core", detail: "Modular class hierarchies, encapsulation, and maintainable Python architecture.", usedIn: ["Django & FastAPI Services"] },
-      { name: "Data Structures", group: "Core Concepts", level: "Core", detail: "160+ LeetCode problems solved applying trees, graphs, hashing, and dynamic programming.", usedIn: ["LeetCode", "Backend Logic"] },
+      { name: "Data Structures", group: "Core Concepts", level: "Core", detail: "210+ LeetCode problems solved applying trees, graphs, hashing, and dynamic programming.", usedIn: ["LeetCode", "Backend Logic"] },
       { name: "CRUD Operations", group: "Core Concepts", level: "Production", detail: "Reliable create, read, update, and delete pipelines with validation and authorization.", usedIn: ["All Enterprise Apps"] },
       { name: "Exception Handling", group: "Core Concepts", level: "Production", detail: "Structured API error responses, graceful fallbacks, and defensive validation.", usedIn: ["ZKTeco India"] },
       { name: "File Handling", group: "Core Concepts", level: "Production", detail: "Streaming uploads, S3 object persistence, and format validation.", usedIn: ["ZKTeco · Org Platform"] },

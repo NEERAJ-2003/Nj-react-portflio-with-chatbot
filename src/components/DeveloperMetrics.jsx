@@ -39,12 +39,12 @@ function buildFallbackContributions() {
 }
 
 const LEETCODE_METRICS = {
-  total: 167,
+  total: 211,
   ranking: "Rank #1,089,543",
   categories: [
-    { name: "Easy", count: 143, total: 969, color: "text-emerald-400", bg: "bg-emerald-400", pct: Math.round((124 / 969) * 100) },
-    { name: "Medium", count: 22, total: 2124, color: "text-amber-400", bg: "bg-amber-400", pct: Math.round((15 / 2124) * 100) },
-    { name: "Hard", count: 2, total: 980, color: "text-rose-400", bg: "bg-rose-400", pct: Math.round((2 / 980) * 100) },
+    { name: "Easy", count: 179, total: 969, color: "text-emerald-400", bg: "bg-emerald-400", pct: Math.round((124 / 969) * 100) },
+    { name: "Medium", count: 28, total: 2124, color: "text-amber-400", bg: "bg-amber-400", pct: Math.round((15 / 2124) * 100) },
+    { name: "Hard", count: 4, total: 980, color: "text-rose-400", bg: "bg-rose-400", pct: Math.round((2 / 980) * 100) },
   ],
   topics: [
     { label: "Algorithms", level: "Advanced", icon: "memory" },

@@ -280,8 +280,8 @@ const SKILL_KNOWN = [
     percent: null,
     aliases: ["dsa", "leetcode", "data structures", "algorithms", "coding practice",
       "problem solving", "competitive programming", "coding challenges"],
-    usedIn: ["LeetCode (160+ Solved)", "Backend Architecture"],
-    extra: "160+ problems solved on LeetCode as part of sharpening data structures & algorithms."
+    usedIn: ["LeetCode (210+ Solved)", "Backend Architecture"],
+    extra: "210+ problems solved on LeetCode as part of sharpening data structures & algorithms."
   },
 ];
 
@@ -489,7 +489,7 @@ function skillsAnswer(question) {
 
   if (listScore > 0) {
     return {
-      text: "Python – 90%, FastAPI / Django – 85%, REST APIs – 85%, SQL & PostgreSQL – 85%, Frontend (HTML/CSS/JS) – 80%. He also works with React.js, Docker, AWS S3, JWT/RBAC, Git, AI Chat/RAG, Deep Learning + Genetic Algorithms, and has solved 160+ DSA problems on LeetCode. Ask me about any of these for more detail!",
+      text: "Python – 90%, FastAPI / Django – 85%, REST APIs – 85%, SQL & PostgreSQL – 85%, Frontend (HTML/CSS/JS) – 80%. He also works with React.js, Docker, AWS S3, JWT/RBAC, Git, AI Chat/RAG, Deep Learning + Genetic Algorithms, and has solved 210+ DSA problems on LeetCode. Ask me about any of these for more detail!",
       followUps: ["Does he know Docker?", "Role fit check", "Open Technical Arsenal"],
     };
   }
@@ -940,7 +940,7 @@ const KB = [
   {
     keywords: ["why should we hire", "why hire him", "why should i hire", "what makes him a good fit",
       "what makes him stand out", "unique strengths", "why is he a good candidate"],
-    answer: "Neeraj combines strong Python/FastAPI/Django backend skills (90%/85%) with REST API and PostgreSQL expertise (85%), AWS S3 & Docker experience at ZKTeco India, a 9.15 CGPA, 160+ LeetCode problems solved, and AI/ML project delivery — making him a strong fit for backend or full-stack roles.",
+    answer: "Neeraj combines strong Python/FastAPI/Django backend skills (90%/85%) with REST API and PostgreSQL expertise (85%), AWS S3 & Docker experience at ZKTeco India, a 9.15 CGPA, 210+ LeetCode problems solved, and AI/ML project delivery — making him a strong fit for backend or full-stack roles.",
     followUps: ["Role fit check", "ZKTeco experience"],
   },
   {
@@ -979,13 +979,13 @@ const KB = [
   {
     keywords: ["leetcode", "problems solved", "coding practice", "competitive coding",
       "how many leetcode problems", "leetcode profile", "leetcode stats", "leetcode rank"],
-    answer: "Neeraj has solved 160+ problems on LeetCode as part of sharpening his data structures and algorithms skills."
+    answer: "Neeraj has solved 210+ problems on LeetCode as part of sharpening his data structures and algorithms skills."
   },
   {
     keywords: ["achievement", "achievements", "stats", "highlight", "accomplishment", "his stats", "quick stats",
       "key numbers", "at a glance", "his achievements", "notable achievements", "accolades",
       "awards", "recognition"],
-    answer: "Quick stats: 160+ LeetCode problems solved, 9+ projects built, 9.15 CGPA in B.Tech."
+    answer: "Quick stats: 200+ LeetCode problems solved, 9+ projects built, 9.15 CGPA in B.Tech."
   },
   {
     keywords: ["resume", "cv", "download resume", "download cv", "can i get his resume",
