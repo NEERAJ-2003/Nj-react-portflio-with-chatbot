@@ -503,16 +503,19 @@ export default function Chatbot() {
     }
   }
 
+  function pushBotNotice(text) {
+    if (isVaporizing) return;
+    cancelActiveGeneration();
+    setSkipGreetingAnim(false);
+    addMessage(text, "bot");
+  }
+
   function startVoiceRecording() {
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      window.dispatchEvent(
-        new CustomEvent("portfolio-toast", {
-          detail: "Voice input is not supported in this browser. Please try Chrome or Edge.",
-        })
-      );
+      pushBotNotice("Voice input is not supported in this browser. Please try Chrome or Edge.");
       return;
     }
 
@@ -570,30 +573,20 @@ export default function Chatbot() {
         if (err === "not-allowed" || err === "service-not-allowed") {
           fatalVoiceErrorRef.current = true;
           cancelVoiceRecording(false);
-          window.dispatchEvent(
-            new CustomEvent("portfolio-toast", {
-              detail: "Microphone access is blocked. Please enable mic permissions in your browser.",
-            })
-          );
+          pushBotNotice("Microphone access is blocked. Please enable mic permissions in your browser.");
           return;
         }
 
         if (err === "audio-capture") {
           fatalVoiceErrorRef.current = true;
           cancelVoiceRecording(false);
-          window.dispatchEvent(
-            new CustomEvent("portfolio-toast", {
-              detail: "Could not reach the microphone. Close other apps using it and try again.",
-            })
-          );
+          pushBotNotice("Could not reach the microphone. Close other apps using it and try again.");
           return;
         }
 
-        window.dispatchEvent(
-          new CustomEvent("portfolio-toast", {
-            detail: "Voice input was interrupted. Please try speaking again.",
-          })
-        );
+        fatalVoiceErrorRef.current = true;
+        cancelVoiceRecording(false);
+        pushBotNotice("Voice input was interrupted. Please try speaking again.");
       };
 
       recognition.onend = () => {
@@ -612,11 +605,7 @@ export default function Chatbot() {
     } catch (err) {
       console.error("Speech recognition start failed:", err);
       cancelVoiceRecording(false);
-      window.dispatchEvent(
-        new CustomEvent("portfolio-toast", {
-          detail: "Unable to access your microphone. Please verify device permissions.",
-        })
-      );
+      pushBotNotice("Unable to access your microphone. Please verify device permissions.");
     }
   }
 
@@ -651,11 +640,7 @@ export default function Chatbot() {
     interimSpeechRef.current = "";
 
     if (!finalRecorded) {
-      window.dispatchEvent(
-        new CustomEvent("portfolio-toast", {
-          detail: "I didn't catch that — please speak into your microphone and try again.",
-        })
-      );
+      pushBotNotice("I didn't catch that — please speak into your microphone and try again.");
       return;
     }
 
